@@ -1,0 +1,31 @@
+{
+  "name": "joao-assink-protocolos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API independente para protocolo e acompanhamento de sugestões, Cloudflare Worker com D1.",
+  "scripts": {
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "db:migrations:apply": "wrangler d1 migrations apply DB --remote",
+    "check": "node --check worker.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.157.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ADMIN_TOKEN": {
+        "description": "Gere uma chave aleatória forte, com pelo menos 40 caracteres. Segredo da gestão; nunca informe em chats ou commit."
+      },
+      "ACCESS_PEPPER": {
+        "description": "Gere outra chave aleatória, diferente, com pelo menos 40 caracteres. Usada para derivar hashes das chaves individuais."
+      },
+      "TURNSTILE_SECRET": {
+        "description": "Chave SECRETA do widget Cloudflare Turnstile de jassinks.github.io. Não confunda com a sitekey pública."
+      },
+      "INGEST_TOKEN": {
+        "description": "Opcional. Chave aleatória exclusiva para integrar o Google Forms posteriormente."
+      }
+    }
+  }
+}
