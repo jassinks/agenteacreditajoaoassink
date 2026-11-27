@@ -1,0 +1,24 @@
+name = "joao-assink-protocolos"
+main = "worker.js"
+compatibility_date = "2026-11-27"
+workers_dev = true
+
+[vars]
+SITE_ORIGIN = "https://jassinks.github.io"
+# Comece sem permitir novos registros até concluir a implantação e os testes.
+INTAKE_ENABLED = "false"
+PRIVACY_READY = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "joao_assink_protocolos"
+# O fluxo oficial Deploy to Cloudflare substitui este ID pelo banco criado.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[ratelimits]]
+name = "PUBLIC_LIMITER"
+namespace_id = "20831701"
+[ratelimits.simple]
+limit = 60
+period = 60
