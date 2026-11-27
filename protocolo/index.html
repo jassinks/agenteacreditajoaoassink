@@ -58,12 +58,12 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
   <div class="layout">
    <div class="surface">
     <h2>Envio de sugestões</h2>
-    <p>O formulário de envio sem identificação somente será liberado após a configuração da infraestrutura e das informações de privacidade. Não será necessário informar nome ou e-mail nessa modalidade.</p>
+    <p>O formulário de sugestões coletivas não pede nome nem e-mail.</p>
     <div class="cta-area">
       <a id="anon-entry" class="cta-link" href="enviar/" aria-disabled="true">Enviar sem identificação</a>
       <a id="email-entry" class="secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Enviar com e-mail pelo Google Forms</a>
     </div>
-    <p id="entry-status" class="tiny" role="status">O envio está desativado enquanto o sistema de registros é preparado.</p>
+    <p id="entry-status" class="tiny" role="status">Verificando se o envio está disponível…</p>
     <div class="conspicuous"><strong>Para que serve o protocolo?</strong>O protocolo é um identificador do seu registro; a chave individual permite consultar os andamentos. Guarde os dois em local seguro. O número do protocolo sozinho não deve permitir consultar informações privadas.</div>
     <div class="tabbar"><h2 style="font-size:36px">Acompanhe seu registro</h2></div>
     <p>Informe o número e a chave que foram apresentados no envio ou enviados ao seu e-mail. Não compartilhe a chave.</p>
@@ -93,8 +93,8 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
   </div>
  </div>
 </main>
-<footer class="footer"><div class="wrap"><p>Página pessoal e independente de João Assink. O recebimento de solicitações reais só ocorrerá após a ativação verificada do serviço e de seus controles de privacidade. Não é canal oficial de órgão público.</p></div></footer>
-<script src="config.js"></script>
+<footer class="footer"><div class="wrap"><p>Página pessoal e independente de João Assink. Não é canal oficial de órgão público.</p></div></footer>
+<script src="config.js?v=432ff2d"></script>
 <script>
 'use strict';
 (() => {
@@ -116,7 +116,7 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
   get('anon-entry').tabIndex=createReady?0:-1;
   get('entry-status').textContent=createReady?
     'Envio sem identificação disponível. Guarde o protocolo e a chave exibidos ao concluir.':
-    'O envio está suspenso até que o banco de dados, a proteção contra abuso e o aviso de privacidade sejam concluídos.';
+    'O recebimento de novas sugestões está fechado enquanto o aviso de privacidade é concluído.';
   const canEmail=Boolean(createReady && cfg.emailIntakeEnabled && cfg.googleFormUrl);
   get('email-entry').hidden=!canEmail;
   if(canEmail)get('email-entry').href=cfg.googleFormUrl;
