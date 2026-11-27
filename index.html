@@ -740,7 +740,7 @@ main section[id] { scroll-margin-top: 104px; }
   const label = document.getElementById('portal-live-status');
   const sendLink = document.getElementById('portal-send-link');
   const cfg = window.PORTAL_CONFIG || {};
-  const base = String(cfg.apiBase || '').replace(/\\/$/, '');
+  const base = String(cfg.apiBase || '').replace(/\/$/, '');
   if (!label || !sendLink) return;
   if (!base) {
     label.textContent = 'O recebimento de sugestões ainda não foi liberado. Acesse a página de protocolos para consultar a situação.';
