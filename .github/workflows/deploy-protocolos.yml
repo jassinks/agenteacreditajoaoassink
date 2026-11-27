@@ -43,6 +43,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Publicar Worker e aplicar migrações D1
         env:
+          PROTOCOL_ADMIN_TOKEN: ${{ secrets.PROTOCOL_ADMIN_TOKEN }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -70,6 +71,88 @@ jobs:
             exit 1
           fi
           npx --no-install wrangler deploy --config wrangler.toml
+          node --input-type=module <<'NODE'
+          import { randomBytes } from 'node:crypto';
+
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const worker = '/workers/scripts/joao-assink-protocolos';
+          const widgetPath = '/challenges/widgets';
+          const widgetName = 'Protocolos João Assink';
+          const hostname = 'jassinks.github.io';
+
+          async function request(path, method = 'GET', body) {
+            const response = await fetch('https://api.cloudflare.com/client/v4/accounts/' + account + path, {
+              method,
+              headers: {
+                Authorization: 'Bearer ' + process.env.CLOUDFLARE_API_TOKEN,
+                'Content-Type': 'application/json'
+              },
+              body: body === undefined ? undefined : JSON.stringify(body),
+              signal: AbortSignal.timeout(20000)
+            });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+              const error = new Error(method + ' ' + path.replace(/\/d1\/database\/[^/?]+/, '/d1/database/<id>') + ' retornou HTTP ' + response.status);
+              error.status = response.status;
+              throw error;
+            }
+            return data.result;
+          }
+
+          const settings = await request(worker + '/settings');
+          const databaseBinding = settings.bindings.find(binding => binding.name === 'DB' && binding.type === 'd1');
+          if (!databaseBinding?.id) throw new Error('Binding D1 DB ausente no Worker.');
+          const database = await request('/d1/database/' + databaseBinding.id);
+          if (database.name !== 'joao_assink_protocolos') {
+            throw new Error('O binding DB aponta para um banco diferente do banco dos protocolos.');
+          }
+          console.log('Binding DB confirmado no banco joao_assink_protocolos.');
+
+          const secrets = new Set((await request(worker + '/secrets')).map(secret => secret.name));
+          async function putSecret(name, text) {
+            await request(worker + '/secrets', 'PUT', {name, text, type: 'secret_text'});
+            console.log(name + ' configurado.');
+          }
+          if (!secrets.has('ACCESS_PEPPER')) {
+            await putSecret('ACCESS_PEPPER', randomBytes(48).toString('base64url'));
+          }
+          if (!secrets.has('ADMIN_TOKEN')) {
+            const admin = process.env.PROTOCOL_ADMIN_TOKEN?.trim();
+            if (admin && /^[A-Za-z0-9_-]{40,}$/.test(admin)) {
+              await putSecret('ADMIN_TOKEN', admin);
+            } else {
+              console.log('ADMIN_TOKEN ausente. O titular precisa fornecer uma credencial de gestão por canal seguro.');
+            }
+          }
+
+          try {
+            const widgets = await request(widgetPath + '?per_page=100');
+            const matches = widgets.filter(widget => widget.name === widgetName);
+            if (matches.length > 1) throw new Error('Há mais de um widget com o nome esperado.');
+            let widget = matches.length
+              ? await request(widgetPath + '/' + encodeURIComponent(matches[0].sitekey))
+              : undefined;
+            if (!widget) {
+              if (secrets.has('TURNSTILE_SECRET')) {
+                console.log('TURNSTILE_SECRET já existe. É preciso identificar o widget correspondente.');
+              } else {
+                widget = await request(widgetPath, 'POST', {name: widgetName, domains: [hostname], mode: 'managed'});
+              }
+            }
+            if (widget) {
+              if (widget.domains?.length !== 1 || widget.domains[0] !== hostname) {
+                throw new Error('O widget encontrado possui uma lista de domínios diferente da esperada.');
+              }
+              if (!secrets.has('TURNSTILE_SECRET') && widget.secret) {
+                await putSecret('TURNSTILE_SECRET', widget.secret);
+              }
+              console.log('Sitekey pública do Turnstile: ' + widget.sitekey);
+            }
+          } catch (error) {
+            if (error.status !== 401 && error.status !== 403) throw error;
+            console.log('A credencial atual não tem acesso ao Turnstile.');
+          }
+          NODE
           npx --no-install wrangler d1 migrations apply DB --remote --config wrangler.toml
       - name: Verificar identificação da API e recebimento fechado
         run: |
