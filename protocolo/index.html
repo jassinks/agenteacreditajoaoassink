@@ -20,82 +20,171 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
 .result{margin-top:28px;border-top:2px solid var(--borda);padding-top:22px}.result[hidden],[hidden]{display:none!important}.meta{font-size:13px;color:var(--cinza)}.head-result{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}.head-result h3{font-size:23px;line-height:1.25;margin:7px 0}.tag{border-radius:99px;background:#e6e9ff;color:#1711b9;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap}.label-caps{font-size:12px;font-weight:800;color:var(--cinza);text-transform:uppercase;letter-spacing:.05em}.next{border-left:4px solid var(--verde);background:#f2fbf5;padding:14px 17px;margin:19px 0;border-radius:3px}.next p{margin:4px 0 0;color:var(--tinta)}.timeline{list-style:none;padding:0 0 0 12px;margin:19px 0 0;border-left:2px solid #c2c9df}.timeline li{position:relative;padding:0 0 23px 23px}.timeline li:before{content:'';position:absolute;top:4px;left:-19px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:var(--azul)}.timeline li:last-child{padding-bottom:2px}.timeline b{display:block}.timeline time{font-size:12px;color:var(--cinza)}.timeline p{margin:2px 0;font-size:14px;color:#3a3e4d}
 .admin-list{display:grid;gap:8px;margin:16px 0}.admin-item{border:1px solid var(--borda);background:#fff;text-align:left;padding:12px;border-radius:6px}.admin-item:hover,.admin-item:focus{border-color:var(--azul)}.admin-item strong{display:block}.admin-item span{font-size:13px;color:var(--cinza)}.selected{background:#f1f3ff;border-color:var(--azul)}.footer{border-top:1px solid var(--borda);padding:26px 0;background:#f8f8fb;color:#484b5c;font-size:13px}.footer p{max-width:900px;margin:0}
 @media(max-width:780px){.steps{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.hero{padding-top:40px}.surface{padding:20px}.back{font-size:12px}}@media(max-width:430px){.steps{grid-template-columns:1fr 1fr;gap:8px}.step{padding:12px}.header-inner{padding:10px 15px}.mark{font-size:27px}h2{font-size:34px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.mode-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #c5cbea;background:#f4f6ff;border-radius:999px;color:#313a73;padding:7px 12px;font-weight:800;font-size:13px}
+.mode-pill[data-ready="yes"]{color:#166540;background:#eaf8ee;border-color:#bce2c7}
+.cta-link{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;border-radius:7px;padding:12px 17px;background:var(--azul);color:#fff!important;font-weight:800}
+.cta-link[aria-disabled="true"]{background:#eef0f4;color:#566075!important;pointer-events:none}
+.cta-area{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:22px 0}
+.cta-area a{max-width:100%}
+.conspicuous{background:#f3f7ff;border:1px solid #d5e2ff;border-radius:9px;padding:15px 18px;line-height:1.65;margin:20px 0}
+.conspicuous strong{display:block;color:#11369d}
+.info-list{padding-left:20px;color:var(--cinza);font-size:14px}
+.info-list li{margin:9px 0}
+.key-warning{background:#fffbf0;border:1px solid #f5dbaa;padding:12px 15px;border-radius:7px;font-size:14px;margin-top:14px}
+.legal-note{font-size:13px;color:#555c6c;margin-top:20px}
+.link-inline{font-weight:700;text-underline-offset:4px}
+@media(max-width:560px){.cta-area{flex-direction:column;align-items:stretch}.cta-link{text-align:center}.hero{padding:36px 0 20px}.surface{padding:20px 17px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#principal">Pular para o conteúdo</a>
-<header class="header"><div class="header-inner"><a href="../" class="mark" aria-label="Página inicial de João Assink">A GENTE ACREDITA</a><a class="back" href="../#participacao">← Voltar à participação</a></div></header>
+<header class="header"><div class="header-inner"><a href="../" class="mark" aria-label="Página pessoal A GENTE ACREDITA">A GENTE ACREDITA</a><a class="back" href="../#participacao">← Voltar ao projeto</a></div></header>
 <main id="principal">
-<div class="wrap">
-<section class="hero" aria-labelledby="tit"><span class="kicker">João Assink · Participação cidadã</span><h1 id="tit">A SUA IDEIA MERECE ACOMPANHAMENTO.</h1><p>Veja como uma sugestão pode ter registro, análise, encaminhamento e resposta. O cidadão acompanha cada etapa com seu protocolo e uma chave de acesso enviada ao seu e-mail.</p>
-<div class="notice" role="note"><span aria-hidden="true">ⓘ</span><div><strong>Protótipo público para testes — sem recebimento de sugestões reais.</strong>Os casos, códigos e alterações desta página são fictícios. A demonstração não possui sigilo real. Não digite dados pessoais, denúncias nem informações de saúde.</div></div></section>
-<section aria-label="Etapas do atendimento" class="steps"><div class="step"><b>01</b><span>Envio pelo Google Forms</span></div><div class="step"><b>02</b><span>Protocolo por e-mail</span></div><div class="step"><b>03</b><span>Análise e andamento</span></div><div class="step"><b>04</b><span>Resposta e conclusão</span></div></section>
-<div class="layout"><div class="surface">
-<div class="demo-examples" style="margin:-5px 0 24px;background:#f5f7ff"><h3>Deseja enviar uma sugestão?</h3><p class="tiny">Você pode escolher entre o envio sem identificação, com protocolo mostrado diretamente na tela, ou o Google Forms para receber o protocolo por e-mail após a integração.</p><div class="button-row"><a class="secondary" style="text-decoration:none;display:inline-block" href="enviar/">Enviar sem identificação</a><a class="secondary" style="text-decoration:none;display:inline-block" href="https://docs.google.com/forms/d/e/1FAIpQLSeutZdSqVwU8gfnqKWFVvTNx9V-o_G3PCDq1JSM5NU8u4s5-g/viewform" target="_blank" rel="noopener noreferrer">Abrir Google Forms</a></div></div>
-<div class="tabbar" role="tablist" aria-label="Escolha a área"><button class="tab" type="button" role="tab" id="tab-pessoa" aria-selected="true" aria-controls="area-pessoa">Sou cidadão</button><button class="tab" type="button" role="tab" id="tab-equipe" aria-selected="false" aria-controls="area-equipe">Painel da equipe (simulação)</button></div>
-<section id="area-pessoa" role="tabpanel" aria-labelledby="tab-pessoa">
-<h2>Consulte sua sugestão</h2><p>Na versão definitiva, cada envio terá um protocolo e uma chave secreta distintos. Nenhum deles ficará publicado nesta página.</p>
-<form id="form-consulta" autocomplete="off"><label for="numero">Número de protocolo</label><input class="field" id="numero" name="numero" required placeholder="Ex.: JA-2026-0001" maxlength="64" spellcheck="false"><label for="chave">Chave privada de acesso</label><input class="field" type="password" id="chave" name="chave" required maxlength="128" placeholder="Chave recebida por e-mail" autocomplete="off"><button class="primary" type="submit">Consultar andamento</button></form>
-<div class="demo-examples"><h3>Experimentar com dados fictícios</h3><div class="button-row"><button class="secondary" id="ex1" type="button">Exemplo 1 · Acessibilidade</button><button class="secondary" id="ex2" type="button">Exemplo 2 · Transporte</button></div><p class="tiny">Os botões preenchem automaticamente credenciais de demonstração, conhecidas publicamente.</p></div>
-<div class="feedback" id="consulta-mensagem" role="status" aria-live="polite"></div>
-<div id="consulta-resultado" class="result" hidden><div class="head-result"><div><div class="meta" id="res-num"></div><h3 id="res-titulo"></h3><div class="meta" id="res-data"></div></div><span class="tag" id="res-status"></span></div><div class="next"><span class="label-caps">Próximo passo previsto</span><p id="res-proximo"></p></div><h3>Histórico de movimentações</h3><ol class="timeline" id="res-timeline"></ol><p class="tiny">Acompanhamento simulado. Não corresponde a uma demanda recebida por João Assink ou por órgão público.</p><button type="button" class="secondary" id="sair">Encerrar visualização</button></div>
-</section>
-<section id="area-equipe" role="tabpanel" aria-labelledby="tab-equipe" hidden><h2>Gestão de protocolos</h2><p>Visualize como a equipe atualizaria os andamentos. As alterações deste protótipo ocorrem apenas nesta tela e desaparecem ao recarregar a página.</p>
-<div id="admin-intro" class="demo-examples"><strong>Área demonstrativa, não privada.</strong><p class="tiny">Quando o servidor for ativado, o painel administrativo exigirá autenticação no servidor e não utilizará senhas gravadas no código público.</p><button type="button" id="admin-demo" class="secondary">Abrir painel de demonstração</button></div>
-<div id="admin-area" hidden><h3>Solicitações de exemplo</h3><div id="admin-lista" class="admin-list"></div><form id="admin-form" hidden><div id="admin-escolhido" class="meta"></div><label for="admin-situacao">Situação atual</label><select class="field" id="admin-situacao"><option>Recebida</option><option>Em triagem</option><option>Em análise</option><option>Encaminhada</option><option>Aguardando retorno</option><option>Concluída</option><option>Não acolhida</option></select><label for="admin-nota">Atualização que o cidadão poderá ler</label><textarea class="field" id="admin-nota" rows="3" maxlength="600" required placeholder="Explique o que foi feito, em linguagem clara."></textarea><label for="admin-proximo">Próximo passo</label><input class="field" id="admin-proximo" maxlength="180" required placeholder="O que acontecerá agora?"><button class="primary" type="submit">Registrar atualização fictícia</button></form><div class="feedback" id="admin-mensagem" role="status" aria-live="polite"></div></div>
-</section>
-</div>
-<aside class="surface aside" aria-label="Informações de acesso"><h2>Privacidade em primeiro lugar</h2><p>Na implantação real, os dados ficam em um servidor protegido. O GitHub Pages hospeda apenas a interface.</p><ul><li>O protocolo identifica a solicitação, mas não libera seu conteúdo sozinho.</li><li>A chave de acesso é gerada de forma aleatória e enviada por e-mail ao solicitante.</li><li>A equipe acessa por autenticação administrativa separada.</li><li>O histórico deve mostrar apenas informações adequadas ao cidadão.</li><li>Dados de saúde, deficiência e denúncias exigem cuidados específicos de proteção.</li></ul><p><strong>Não é um canal oficial de atendimento, nem um serviço de urgência.</strong></p></aside>
-</div>
-</div>
+ <div class="wrap">
+  <section class="hero" aria-labelledby="tit">
+   <span class="kicker">João Assink · iniciativa independente de participação</span>
+   <h1 id="tit">SUA IDEIA MERECE ACOMPANHAMENTO.</h1>
+   <p>Um espaço para apresentar sugestões de interesse coletivo e acompanhar, com transparência, cada etapa da análise e da resposta.</p>
+   <span id="service-status" class="mode-pill" role="status" aria-live="polite">Verificando disponibilidade...</span>
+   <div class="notice" role="note"><span aria-hidden="true">ⓘ</span><div><strong>Canal pessoal, não institucional.</strong>Este espaço não pertence à Câmara Municipal, à Prefeitura ou a qualquer órgão público. Não substitui ouvidorias, serviços de saúde, canais de denúncia ou atendimento de urgência. Não oferecemos garantia de encaminhamento ou solução por autoridades públicas.</div></div>
+  </section>
+  <section aria-label="Como funciona o acompanhamento" class="steps">
+   <div class="step"><b>01</b><span>Apresente uma ideia</span></div>
+   <div class="step"><b>02</b><span>Receba protocolo e chave</span></div>
+   <div class="step"><b>03</b><span>Consulte as movimentações</span></div>
+   <div class="step"><b>04</b><span>Acompanhe a devolutiva</span></div>
+  </section>
+  <div class="layout">
+   <div class="surface">
+    <h2>Envio de sugestões</h2>
+    <p>O formulário de envio sem identificação somente será liberado após a configuração da infraestrutura e das informações de privacidade. Não será necessário informar nome ou e-mail nessa modalidade.</p>
+    <div class="cta-area">
+      <a id="anon-entry" class="cta-link" href="enviar/" aria-disabled="true">Enviar sem identificação</a>
+      <a id="email-entry" class="secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Enviar com e-mail pelo Google Forms</a>
+    </div>
+    <p id="entry-status" class="tiny" role="status">O envio está desativado enquanto o sistema de registros é preparado.</p>
+    <div class="conspicuous"><strong>Para que serve o protocolo?</strong>O protocolo é um identificador do seu registro; a chave individual permite consultar os andamentos. Guarde os dois em local seguro. O número do protocolo sozinho não deve permitir consultar informações privadas.</div>
+    <div class="tabbar"><h2 style="font-size:36px">Acompanhe seu registro</h2></div>
+    <p>Informe o número e a chave que foram apresentados no envio ou enviados ao seu e-mail. Não compartilhe a chave.</p>
+    <form id="form-consulta" autocomplete="off">
+      <label for="numero">Número do protocolo</label>
+      <input class="field" id="numero" required maxlength="80" spellcheck="false" placeholder="JA-2026-XXXXXXXXXXXX" autocapitalize="characters">
+      <label for="chave">Chave privada de acesso</label>
+      <input class="field" id="chave" type="password" required maxlength="150" autocomplete="off" placeholder="Insira sua chave individual">
+      <button class="primary" type="submit" id="consultar" disabled>Consultar andamento</button>
+    </form>
+    <div class="feedback" id="consulta-mensagem" role="status" aria-live="polite"></div>
+    <section id="consulta-resultado" class="result" hidden aria-label="Resultado da consulta">
+     <div class="head-result"><div><div class="meta" id="res-num"></div><h3 id="res-titulo"></h3><div class="meta" id="res-data"></div></div><span class="tag" id="res-status"></span></div>
+     <div class="next"><span class="label-caps">Próximo passo informado</span><p id="res-proximo"></p></div>
+     <h3>Histórico de movimentações</h3><ol class="timeline" id="res-timeline"></ol>
+     <p class="key-warning">Este histórico é individual. Evite exibi-lo em computadores ou dispositivos compartilhados.</p>
+     <button type="button" class="secondary" id="sair">Encerrar consulta</button>
+    </section>
+   </div>
+   <aside class="surface aside" aria-label="Informações de privacidade">
+     <h2>Privacidade e transparência</h2>
+     <p>Os conteúdos de solicitações e as chaves não são publicados no GitHub. Quando ativado, o atendimento utilizará servidor e banco de dados separados, com acesso restrito.</p>
+     <ul class="info-list"><li>Você pode participar sem informar nome ou e-mail.</li><li>Não envie CPF, documentos, prontuários, informações sobre terceiros ou relatos que possam colocar pessoas em risco.</li><li>O texto enviado pode revelar a identidade de quem escreve, mesmo sem nome.</li><li>O andamento depende de análise humana; o protocolo não representa um processo oficial.</li><li>Os dados não devem ser usados para propaganda eleitoral nem transferidos automaticamente para listas de campanha.</li></ul>
+     <p><a class="link-inline" href="privacidade/">Leia como os dados serão tratados</a></p>
+     <p class="legal-note">O canal não é uma ferramenta para emergências, pedidos de atendimento médico ou comunicação de crimes.</p>
+   </aside>
+  </div>
+ </div>
 </main>
-<footer class="footer"><div class="wrap"><p>Página pessoal e independente de João Assink. Este ambiente é uma demonstração de interface e não recebe nem processa solicitações verdadeiras. Nenhum conteúdo desta página representa protocolo de órgão público.</p></div></footer>
+<footer class="footer"><div class="wrap"><p>Página pessoal e independente de João Assink. O recebimento de solicitações reais só ocorrerá após a ativação verificada do serviço e de seus controles de privacidade. Não é canal oficial de órgão público.</p></div></footer>
 <script src="config.js"></script>
 <script>
 'use strict';
-// O protótipo usa EXCLUSIVAMENTE casos fictícios. Jamais adicionar dados reais aqui.
-// A API privada deverá ser configurada antes de qualquer atendimento real.
-const API_BASE = window.PORTAL_CONFIG?.apiBase || '';
-const mocks = {
- 'JA-2026-0001': { access:'ACESSO-DEMO-01',title:'Acessibilidade em espaços comunitários',status:'Em análise',date:'10/11/2026',next:'Identificar possibilidades de encaminhamento e informar a resposta ao cidadão.',events:[{status:'Recebida',date:'10/11/2026',note:'Sugestão registrada para demonstração.'},{status:'Em triagem',date:'10/11/2026',note:'Tema identificado como acessibilidade.'},{status:'Em análise',date:'10/11/2026',note:'Análise fictícia do pedido iniciada.'}]},
- 'JA-2026-0002': { access:'ACESSO-DEMO-02',title:'Transporte para atividades educacionais',status:'Encaminhada',date:'10/11/2026',next:'Aguardar informações para elaborar uma devolutiva clara.',events:[{status:'Recebida',date:'10/11/2026',note:'Sugestão registrada para demonstração.'},{status:'Em triagem',date:'10/11/2026',note:'Assunto classificado como transporte.'},{status:'Encaminhada',date:'10/11/2026',note:'Encaminhamento fictício cadastrado no protótipo.'}]}
-};
-const get = id => document.getElementById(id);
-let active = null;
-function make(tag, text, classname){const el=document.createElement(tag);if(classname)el.className=classname;if(text!==undefined)el.textContent=text;return el;}
-function switchArea(area){
- const citizen=area==='pessoa';
- get('area-pessoa').hidden=!citizen;get('area-equipe').hidden=citizen;
- get('tab-pessoa').setAttribute('aria-selected',String(citizen));get('tab-equipe').setAttribute('aria-selected',String(!citizen));
- get(citizen?'tab-pessoa':'tab-equipe').focus();
-}
-get('tab-pessoa').addEventListener('click',()=>switchArea('pessoa'));
-get('tab-equipe').addEventListener('click',()=>switchArea('equipe'));
-function displayRecord(code,rec){
- get('res-num').textContent='Protocolo '+code;get('res-titulo').textContent=rec.title;
- get('res-data').textContent='Registrado em '+rec.date;get('res-status').textContent=rec.status;get('res-proximo').textContent=rec.next || 'Aguarde a próxima atualização.';
- const list=get('res-timeline');list.replaceChildren();
- (rec.events||[]).forEach(evt=>{const li=make('li');li.append(make('b',evt.status),make('time',evt.date),make('p',evt.note));list.append(li);});
- get('consulta-resultado').hidden=false;
-}
-function feedback(id,text,isError){const el=get(id);el.textContent=text;el.className='feedback '+(isError?'error':'ok');}
-function fillSample(which){const id=which==='1'?'JA-2026-0001':'JA-2026-0002';get('numero').value=id;get('chave').value=mocks[id].access;get('consulta-resultado').hidden=true;feedback('consulta-mensagem','Exemplo carregado. Clique em Consultar andamento.',false);get('numero').focus();}
-get('ex1').addEventListener('click',()=>fillSample('1'));get('ex2').addEventListener('click',()=>fillSample('2'));
-get('form-consulta').addEventListener('submit', async ev=>{
- ev.preventDefault();get('consulta-resultado').hidden=true;
- const code=get('numero').value.trim().toUpperCase();const key=get('chave').value.trim();
- if(mocks[code] && key===mocks[code].access){displayRecord(code,mocks[code]);feedback('consulta-mensagem','Demonstração carregada com sucesso.',false);get('consulta-resultado').scrollIntoView({block:'nearest'});return;}
- if(!API_BASE){feedback('consulta-mensagem','Este é um protótipo. Use um dos exemplos acima; protocolos reais ainda não estão ativados.',true);return;}
- try{
- const res=await fetch(API_BASE+'/api/consultar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({protocol:code,access_key:key}),cache:'no-store'});
- if(!res.ok)throw Error('Não foi possível validar essas credenciais.');
- const record=await res.json();displayRecord(code,record);feedback('consulta-mensagem','Consulta realizada.',false);
- }catch(err){feedback('consulta-mensagem','Protocolo ou chave inválidos, ou serviço temporariamente indisponível.',true);}
-});
-get('sair').addEventListener('click',()=>{get('consulta-resultado').hidden=true;get('chave').value='';get('numero').focus();feedback('consulta-mensagem','Visualização encerrada.',false);});
-get('admin-demo').addEventListener('click',()=>{get('admin-area').hidden=false;get('admin-intro').hidden=true;drawList();});
-function drawList(){const list=get('admin-lista');list.replaceChildren();Object.keys(mocks).forEach(code=>{const b=make('button',undefined,'admin-item'+(active===code?' selected':''));b.type='button';b.append(make('strong',code+' · '+mocks[code].title),make('span',mocks[code].status));b.addEventListener('click',()=>selectRecord(code));list.append(b);});}
-function selectRecord(code){active=code;drawList();get('admin-form').hidden=false;get('admin-escolhido').textContent=code+' · '+mocks[code].title;get('admin-situacao').value=['Recebida','Em triagem','Em análise','Encaminhada','Aguardando retorno','Concluída','Não acolhida'].includes(mocks[code].status)?mocks[code].status:'Em análise';get('admin-nota').value='';get('admin-proximo').value=mocks[code].next;get('admin-situacao').focus();}
-get('admin-form').addEventListener('submit',ev=>{ev.preventDefault();if(!active)return;const r=mocks[active];r.status=get('admin-situacao').value;r.next=get('admin-proximo').value.trim();r.events.push({status:r.status,date:new Intl.DateTimeFormat('pt-BR').format(new Date()),note:get('admin-nota').value.trim()});drawList();get('admin-nota').value='';feedback('admin-mensagem','Atualização fictícia salva apenas nesta sessão. Volte à consulta para visualizar.',false);});
+(() => {
+ const cfg=window.PORTAL_CONFIG || {};
+ const apiBase=(cfg.apiBase || '').replace(/\/$/,'');
+ const get=id=>document.getElementById(id);
+ let serviceAvailable=false;
+ function message(text,bad=false){
+  const node=get('consulta-mensagem');
+  node.textContent=text;
+  node.className='feedback '+(bad?'error':'ok');
+ }
+ function updateState(queryReady,createReady){
+  serviceAvailable=queryReady;
+  get('consultar').disabled=!queryReady;
+  get('service-status').textContent=queryReady?'Consulta de protocolos disponível':'Atendimento em preparação';
+  get('service-status').dataset.ready=queryReady?'yes':'no';
+  get('anon-entry').setAttribute('aria-disabled',createReady?'false':'true');
+  get('anon-entry').tabIndex=createReady?0:-1;
+  get('entry-status').textContent=createReady?
+    'Envio sem identificação disponível. Guarde o protocolo e a chave exibidos ao concluir.':
+    'O envio está suspenso até que o banco de dados, a proteção contra abuso e o aviso de privacidade sejam concluídos.';
+  const canEmail=Boolean(createReady && cfg.emailIntakeEnabled && cfg.googleFormUrl);
+  get('email-entry').hidden=!canEmail;
+  if(canEmail)get('email-entry').href=cfg.googleFormUrl;
+ }
+ async function status(){
+  if(!apiBase){updateState(false,false);return;}
+  try{
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),7000);
+   let resp;
+   try{resp=await fetch(apiBase+'/api/health',{cache:'no-store',signal:controller.signal});}
+   finally{clearTimeout(timer);}
+   if(!resp.ok)throw Error('indisponível');
+   const data=await resp.json();
+   const queryReady=data.ready===true;
+   const createReady=queryReady && data.accepting_submissions===true && cfg.privacyReady===true && Boolean(cfg.turnstileSiteKey);
+   updateState(queryReady,createReady);
+  }catch(e){updateState(false,false);message('Não foi possível consultar a disponibilidade do serviço. Tente novamente mais tarde.',true);}
+ }
+ function addLine(parent,tag,content){
+  const node=document.createElement(tag);
+  node.textContent=String(content ?? '');
+  parent.append(node);
+  return node;
+ }
+ function display(record,code){
+  get('res-num').textContent='Protocolo '+code;
+  get('res-titulo').textContent=record.title || 'Sugestão registrada';
+  get('res-data').textContent='Registro: '+(record.date || 'Data indisponível');
+  get('res-status').textContent=record.status || 'Em acompanhamento';
+  get('res-proximo').textContent=record.next || 'Aguarde uma próxima atualização.';
+  const list=get('res-timeline');
+  list.replaceChildren();
+  for (const evt of record.events || []){
+   const li=addLine(list,'li','');
+   addLine(li,'b',evt.status || '');
+   addLine(li,'time',evt.date || '');
+   addLine(li,'p',evt.note || '');
+  }
+  get('consulta-resultado').hidden=false;
+  get('consulta-resultado').scrollIntoView({block:'nearest'});
+ }
+ get('form-consulta').addEventListener('submit',async(ev)=>{
+  ev.preventDefault();
+  get('consulta-resultado').hidden=true;
+  if(!serviceAvailable){message('O serviço ainda não está disponível.',true);return;}
+  const protocol=get('numero').value.trim().toUpperCase();
+  const access_key=get('chave').value.trim();
+  if(!protocol || !access_key){message('Informe os dois códigos.',true);return;}
+  get('consultar').disabled=true;
+  message('Consultando...');
+  try{
+   const response=await fetch(apiBase+'/api/consultar',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({protocol,access_key}),cache:'no-store',referrerPolicy:'no-referrer'
+   });
+   if(!response.ok)throw Error('Protocolo ou chave não encontrados, ou consulta indisponível.');
+   const record=await response.json();
+   display(record,protocol);message('Consulta realizada.',false);
+  }catch(err){message('Não foi possível validar seu protocolo e chave. Confira os dados ou tente mais tarde.',true);}
+  finally{get('consultar').disabled=!serviceAvailable;}
+ });
+ get('sair').addEventListener('click',()=>{
+  get('consulta-resultado').hidden=true;get('chave').value='';get('numero').value='';
+  message('Consulta encerrada.');get('numero').focus();
+ });
+ updateState(false,false);
+ status();
+})();
 </script>
 </body></html>
