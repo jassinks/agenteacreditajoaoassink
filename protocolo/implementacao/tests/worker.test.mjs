@@ -5,7 +5,7 @@ import worker from '../worker.js';
 function fakeDB() {
  const submissions = [], updates = [];
  let nextId = 1, updateId = 1;
- const stamp = () => '2026-11-27 12:00:00';
+ const stamp = () => new Date().toISOString().slice(0,19).replace('T',' ');
  function prepare(sql) {
   let args = [];
   return {
@@ -151,6 +151,20 @@ test('fluxo completo: cadastro, chave, consulta, gestão, atualização e exclus
   const again=await call(e,'/api/consultar',{protocol:created.body.protocol,access_key:created.body.access_key});
   assert.equal(again.body.status,'Em análise');
   assert.equal(again.body.events.length,2);
+  const row=e.DB.state.submissions[0];
+  const lookup={protocol:created.body.protocol,access_key:created.body.access_key};
+  const stamp=(daysAgo)=>new Date(Date.now()-daysAgo*86_400_000).toISOString().slice(0,19).replace('T',' ');
+  row.created_at=stamp(400);
+  assert.equal((await call(e,'/api/consultar',lookup)).status,410);
+  const closed=await call(e,'/api/admin/atualizar',{
+    protocol:row.protocol,status:'Concluída',public_note:'Devolutiva publicada.',next_step:'Encerrada.'
+  },e.ADMIN_TOKEN);
+  assert.equal(closed.status,200);
+  const reopenedWindow=await call(e,'/api/consultar',lookup);
+  assert.equal(reopenedWindow.status,200);
+  assert.ok(Date.parse(reopenedWindow.body.expires_at)>Date.now()+179*86_400_000);
+  e.DB.state.updates.at(-1).created_at=stamp(181);
+  assert.equal((await call(e,'/api/consultar',lookup)).status,410);
   const deleted=await call(e,'/api/admin/excluir',{protocol:created.body.protocol,confirm:'EXCLUIR'},e.ADMIN_TOKEN);
   assert.equal(deleted.status,200);
   const missing=await call(e,'/api/consultar',{protocol:created.body.protocol,access_key:created.body.access_key});
