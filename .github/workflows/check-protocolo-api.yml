@@ -33,6 +33,7 @@ jobs:
           if d.get('service')!='joao-assink-protocolos':
               raise SystemExit('A rota de saúde não corresponde ao Worker joao-assink-protocolos.')
           print('Worker de protocolos reconhecido.')
+          print('URL verificada: joao-assink-protocolos.fresuni-social.workers.dev')
           print('Banco e segredos preparados:', bool(d.get('ready')))
           print('Recebimento aberto:', bool(d.get('accepting_submissions')))
           if d.get('accepting_submissions') is True and d.get('ready') is not True:
