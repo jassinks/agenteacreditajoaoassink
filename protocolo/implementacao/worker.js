@@ -75,7 +75,14 @@ export default {
       }});
     }
     if(path==='/api/health'&&req.method==='GET'){
-      const ready=!!(env.DB&&typeof env.ADMIN_TOKEN==='string'&&env.ADMIN_TOKEN.length>=40&&typeof env.ACCESS_PEPPER==='string'&&env.ACCESS_PEPPER.length>=40&&env.SITE_ORIGIN);
+      let ready=!!(env.DB&&typeof env.ADMIN_TOKEN==='string'&&env.ADMIN_TOKEN.length>=40&&typeof env.ACCESS_PEPPER==='string'&&env.ACCESS_PEPPER.length>=40&&env.SITE_ORIGIN);
+      if(ready){
+        try {
+          const tables=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('submissions','updates')").all();
+          const found=new Set((tables.results||[]).map(row=>row.name));
+          ready=found.has('submissions')&&found.has('updates');
+        } catch(e){ ready=false; }
+      }
       const accepting=ready&&env.INTAKE_ENABLED==='true'&&env.PRIVACY_READY==='true'&&!!env.TURNSTILE_SECRET;
       return json({
         service:'joao-assink-protocolos',
