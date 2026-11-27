@@ -10,20 +10,22 @@
 :root{--blue:#0000ff;--green:#00c13e;--text:#16171c;--muted:#505563;--border:#d8dced;--bg:#f8f9ff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{font:16px/1.65 'Figtree',Arial,sans-serif;color:var(--text);margin:0;background:var(--bg)}a{color:var(--blue)}button,input,select,textarea{font:inherit}button{cursor:pointer}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #008b32;outline-offset:3px}h1,h2,h3{font:400 1em/1.03 'Bebas Neue',Impact,sans-serif;color:var(--blue);margin:0}h1{font-size:clamp(52px,8vw,83px)}h2{font-size:38px}h3{font-size:29px}
 header{background:white;border-bottom:1px solid var(--border)}.top{max-width:1100px;margin:auto;min-height:79px;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:18px}.brand{font:34px/1 'Bebas Neue',Impact,sans-serif;text-decoration:none}.back{font-weight:800;font-size:14px;text-align:right}
-.wrap{max-width:1100px;padding:45px 22px 80px;margin:auto}.tag{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--blue);text-transform:uppercase}.lead{font-size:19px;max-width:780px;margin:14px 0 24px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:25px 0}.choice,.panel{background:#fff;border:1px solid var(--border);border-radius:11px;padding:25px}.choice h2{margin-bottom:10px}.choice p{margin:0 0 14px}.choice a{font-weight:800;text-underline-offset:4px}
+.wrap{max-width:1100px;padding:45px 22px 80px;margin:auto}.tag{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--blue);text-transform:uppercase}.lead{font-size:19px;max-width:780px;margin:14px 0 24px}.choices{display:grid;grid-template-columns:1fr;gap:16px;margin:25px 0;max-width:850px}
+.choices.email-active{grid-template-columns:1fr 1fr}
+@media(max-width:750px){.choices.email-active{grid-template-columns:1fr}}.choice,.panel{background:#fff;border:1px solid var(--border);border-radius:11px;padding:25px}.choice h2{margin-bottom:10px}.choice p{margin:0 0 14px}.choice a{font-weight:800;text-underline-offset:4px}
 .panel{max-width:850px;padding:30px}.note{border-left:4px solid var(--blue);padding:13px 15px;background:#f3f5ff;margin:18px 0}.warning{border-left:4px solid #936200;background:#fff9ed}.muted{color:var(--muted);font-size:14px}.label{font-size:14px;font-weight:800;display:block;margin:18px 0 6px}.field{width:100%;min-height:49px;padding:11px 14px;border-radius:6px;border:1px solid #9299af;background:white}.field:focus{border-color:var(--blue)}textarea.field{min-height:140px;resize:vertical}button.primary{border:0;background:var(--blue);color:#fff;border-radius:6px;padding:14px 22px;font-weight:800;min-height:51px}button.primary:disabled{background:#656c8a;cursor:not-allowed}button.secondary{border:1px solid var(--blue);color:var(--blue);background:#fff;padding:10px 14px;border-radius:6px;font-weight:800}.check{display:flex;align-items:flex-start;gap:10px;margin:20px 0}.check input{margin-top:7px;width:20px;height:20px;flex-shrink:0}.messages{font-weight:700;min-height:23px;margin:14px 0;color:#9a1c20}.secret{border:2px solid #d1d9ff;border-radius:8px;background:#f7f8ff;padding:15px 17px;margin:16px 0}.secret strong{font-size:14px;display:block;color:#424968;margin-bottom:6px}.secret code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;font-size:17px}.actions{display:flex;flex-wrap:wrap;gap:10px}.actions button{margin:0}.done{margin-top:22px;color:#124923;font-weight:800}.tiny{font-size:12px;color:#666b78}.footer{padding:28px 22px;background:#fff;border-top:1px solid var(--border);font-size:13px;color:#464a56}.footer>div{max-width:1100px;margin:auto}
 [hidden]{display:none!important}@media(max-width:750px){.choices{grid-template-columns:1fr}.wrap{padding-top:28px}.panel{padding:19px}.top{padding:12px 16px}.brand{font-size:27px}.choice{padding:20px}}@media print{header,.choices,.actions,.footer,#create-panel{display:none!important}.wrap{padding:0}#result-panel{border:1px solid #ddd}.secret{break-inside:avoid}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-<script src="../config.js?v=432ff2d"></script>
+<script src="../config.js?v=20261127c"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head><body>
 <a href="#conteudo" style="position:absolute;left:-9999px;top:0;background:white;padding:10px;z-index:10" onfocus="this.style.left='10px'" onblur="this.style.left='-9999px'">Pular para conteúdo</a>
 <header><div class="top"><a class="brand" href="../../">A GENTE ACREDITA</a><a class="back" href="../">← Consultar protocolos</a></div></header>
-<main class="wrap" id="conteudo"><span class="tag">João Assink · participação cidadã</span><h1>SUA VOZ TEM VEZ.</h1><p class="lead">Escolha como deseja apresentar uma ideia. Você não é obrigado a informar sua identidade para participar, mas o envio anônimo não permite receber notificações por e-mail.</p>
-<div class="choices"><section class="choice"><h2>Quero receber por e-mail</h2><p>Após a integração do Google Forms, será possível informar um e-mail para receber protocolo, chave de acompanhamento e avisos.</p><a id="google-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir Google Forms integrado</a><p id="google-status" class="muted">Envio por e-mail ainda não ativado. Não use formulários não integrados para obter protocolos.</p></section>
+<main class="wrap" id="conteudo"><span class="tag">João Assink · participação cidadã</span><h1>SUA VOZ TEM VEZ.</h1><p class="lead">Conheça o formulário de sugestões sem identificação. Ele não solicita nome nem e-mail. Antes de enviar, confira a disponibilidade indicada abaixo.</p>
+<div class="choices" id="send-options"><section class="choice" id="email-choice" hidden><h2>Quero receber por e-mail</h2><p>Quando essa modalidade estiver integrada e habilitada, será possível informar um e-mail para receber avisos sobre seu registro.</p><a id="google-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir Google Forms integrado</a><p id="google-status" class="muted">Envio por e-mail indisponível no momento.</p></section>
 <section class="choice"><h2>Prefiro não me identificar</h2><p>Envie diretamente neste site, sem preencher nome nem e-mail. Ao concluir, serão mostrados o protocolo e a chave privada, que precisarão ser guardados.</p><a href="#form-titulo">Ir ao formulário sem identificação</a><p class="muted">Não será possível recuperar a chave ou enviar notificações por e-mail.</p></section></div>
 <section class="panel" id="create-panel" aria-labelledby="form-titulo"><h2 id="form-titulo">Enviar sugestão sem identificação</h2><div class="note">Este canal é uma iniciativa pessoal e independente, não um serviço de denúncia, atendimento emergencial, Câmara ou Prefeitura. Os conteúdos serão analisados conforme a finalidade de participação cidadã.</div>
-<div id="not-ready" class="note warning" role="status" hidden><strong>Envio ainda não disponível.</strong> O recebimento de novas sugestões está fechado enquanto o aviso de privacidade é concluído.</div>
+<div id="not-ready" class="note warning" role="status" hidden><strong>Novos envios ainda não estão liberados.</strong> O sistema de consulta funciona, mas o recebimento depende da conclusão dos requisitos de privacidade. <a href="../">Acompanhar um protocolo existente</a>.</div>
 <form id="anonymous-form" autocomplete="off">
 <label class="label" for="category">Tema</label><select class="field" id="category" required><option value="">Selecione um tema</option><option>Acessibilidade e inclusão</option><option>Educação</option><option>Transporte</option><option>Saúde</option><option>Comunidade e bairros</option><option>Outro assunto coletivo</option></select>
 <label class="label" for="title">Assunto da sugestão</label><input class="field" id="title" maxlength="180" minlength="5" required placeholder="Resuma sua ideia em uma frase">
@@ -52,17 +54,18 @@ let ready=false;
 get('not-ready').hidden=false;
 get('send').disabled=true;
 const enabledEmail=Boolean(cfg.emailIntakeEnabled && cfg.privacyReady && apiBase && cfg.googleFormUrl);
+get('email-choice').hidden=true;
 get('google-link').hidden=!enabledEmail;
-get('google-status').textContent=enabledEmail?
-  'Envio integrado: o e-mail poderá receber protocolo e avisos depois da confirmação do serviço.':
-  'Envio por e-mail ainda não ativado. Não use formulários não integrados para obter protocolos.';
+get('google-status').textContent='Consulte as informações e condições da modalidade por e-mail antes de utilizar.';
 window.addEventListener('load',async()=>{
   if(!apiBase || !siteKey || cfg.privacyReady!==true)return;
   try{
     const response=await fetch(apiBase+'/api/health',{cache:'no-store'});
     if(!response.ok)return;
     const health=await response.json();
-    if(health.ready!==true || health.accepting_submissions!==true)return;
+    if(health.service!=='joao-assink-protocolos' || health.ready!==true || health.accepting_submissions!==true)return;
+    get('email-choice').hidden=!enabledEmail;
+    get('send-options').classList.toggle('email-active',enabledEmail);
   }catch(error){return;}
   ready=true;
   get('not-ready').hidden=true;
