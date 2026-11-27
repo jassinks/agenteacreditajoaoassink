@@ -12,8 +12,8 @@ PRIVACY_READY = "false"
 [[d1_databases]]
 binding = "DB"
 database_name = "joao_assink_protocolos"
-# O fluxo oficial Deploy to Cloudflare substitui este ID pelo banco criado.
-database_id = "00000000-0000-0000-0000-000000000000"
+# Wrangler provisiona o D1 no primeiro deploy quando database_id for omitido.
+# O primeiro deploy deve acontecer ANTES de aplicar migrações.
 migrations_dir = "migrations"
 
 [[ratelimits]]
