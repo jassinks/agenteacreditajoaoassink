@@ -11,30 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Conferir endereços públicos do Worker sem credenciais
-        shell: bash
+      - name: Verificar identidade e prontidão do Worker publicado
         env:
-          URL_INFORMADA: https://agenteacreditajoaoassink.fresuni-social.workers.dev
-          URL_WORKER_PREVISTO: https://joao-assink-protocolos.fresuni-social.workers.dev
+          API_URL: https://joao-assink-protocolos.fresuni-social.workers.dev
         run: |
           set -eu
-          for base in "$URL_INFORMADA" "$URL_WORKER_PREVISTO"; do
-            echo "==== $base ===="
-            for path in / /api/health; do
-              resp=$(mktemp)
-              code=$(curl -sS -L --retry 1 --connect-timeout 8 --max-time 20 -o "$resp" -w '%{http_code}' "$base$path") || code="000"
-              echo "Rota: $path | HTTP: $code"
-              python3 - "$resp" <<'PY'
-          import json,sys
-          try:
-              with open(sys.argv[1], encoding='utf-8') as f:
-                  response = json.load(f)
-              print("service =", repr(response.get("service")))
-              print("ready =", repr(response.get("ready")))
-              print("accepting_submissions =", repr(response.get("accepting_submissions")))
-          except Exception:
-              print("Resposta não identifica a API por JSON")
+          echo "Consultando o endpoint de saúde do Worker"
+          HTTP_CODE=$(curl --silent --show-error --location --connect-timeout 10 --max-time 25 --output health.json --write-out '%{http_code}' "$API_URL/api/health")
+          echo "HTTP: $HTTP_CODE"
+          python3 - <<'PY'
+          import json
+          with open("health.json", encoding="utf-8") as f:
+              d = json.load(f)
+          for key in ["service","ready","accepting_submissions"]:
+              print(f"{key}: {d.get(key)!r}")
+          if d.get("service") != "joao-assink-protocolos":
+              raise SystemExit("ERROR: endereço não executa o Worker esperado")
           PY
-              rm -f "$resp"
-            done
-          done
+          test "$HTTP_CODE" = "200"
