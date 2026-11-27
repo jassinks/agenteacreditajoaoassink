@@ -41,18 +41,29 @@ jobs:
           node --check /tmp/protocolo-protocol.js
           node --check /tmp/protocolo-send.js
           node --check protocolo/config.js
-      - name: Testar API e permissão de origem no servidor
+      - name: Testar API CORS com navegador simulado
+        shell: bash
         run: |
+          set -eu
+          API='https://joao-assink-protocolos.fresuni-social.workers.dev/api/health'
+          ORIGIN='https://jassinks.github.io'
+          status=$(curl -sS -L --connect-timeout 10 --max-time 25 --dump-header /tmp/response-headers.txt --output /tmp/response-body.json --write-out '%{http_code}' -H "Origin: $ORIGIN" "$API")
+          echo "GET /api/health com Origin: HTTP $status"
+          grep -i -E '^(access-control-allow-origin|server|cf-ray|content-type):' /tmp/response-headers.txt || true
+          test "$status" = '200'
           python3 - <<'PY'
-          import json, urllib.request
-          url='https://joao-assink-protocolos.fresuni-social.workers.dev/api/health'
-          request=urllib.request.Request(url,headers={'Origin':'https://jassinks.github.io','Cache-Control':'no-cache'})
-          with urllib.request.urlopen(request,timeout=20) as response:
-              assert response.status==200
-              data=json.load(response)
-              cors=response.headers.get('Access-Control-Allow-Origin')
-          assert data.get('service')=='joao-assink-protocolos'
-          assert data.get('ready') is True
-          assert cors=='https://jassinks.github.io',f'CORS não permite GitHub Pages: {cors!r}'
-          print('API funcionando; CORS correto; novos envios:',data.get('accepting_submissions'))
+          from pathlib import Path
+          import json
+          headers=Path('/tmp/response-headers.txt').read_text(encoding='utf-8').lower()
+          d=json.loads(Path('/tmp/response-body.json').read_text(encoding='utf-8'))
+          assert d.get('service')=='joao-assink-protocolos',d
+          assert d.get('ready') is True,d
+          assert 'access-control-allow-origin: https://jassinks.github.io' in headers, 'CORS do domínio jassinks.github.io não foi autorizado'
+          print('API e CORS funcionam. Novos envios:',d.get('accepting_submissions'))
           PY
+      - name: Testar preflight de consulta sem dados pessoais
+        shell: bash
+        run: |
+          code=$(curl -sS -X OPTIONS -o /dev/null -w '%{http_code}' -H 'Origin: https://jassinks.github.io' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' 'https://joao-assink-protocolos.fresuni-social.workers.dev/api/consultar')
+          echo "OPTIONS /api/consultar: HTTP $code"
+          test "$code" = '204'
