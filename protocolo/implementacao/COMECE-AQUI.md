@@ -2,7 +2,19 @@
 
 **Estado em 27/11/2026:** a interface de consulta, o formulário sem identificação, o painel administrativo, o Worker, o SQL e o Apps Script estão preparados no repositório. **Não existe servidor de produção configurado neste repositório:** o endereço da API permanece vazio em `protocolo/config.js` e nenhum formulário deve receber dados pessoais reais até os controles serem validados.
 
-## 1) Criar serviços na sua conta Cloudflare
+## Implantação facilitada na sua conta Cloudflare (recomendada)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fjassinks%2Fagenteacreditajoaoassink%2Ftree%2Fmain%2Fprotocolo%2Fimplementacao)
+
+**Clique no botão acima** e autorize o acesso à SUA conta Cloudflare. O serviço **Deploy to Cloudflare** pode criar o Worker e o banco D1 e aplicar as migrações previstas nos scripts. Ele também poderá criar um novo repositório apenas com o serviço de protocolos, separado do site público. **Não é necessário comprar um domínio.** O serviço permanecerá com recebimento **desligado** até a configuração e revisão de privacidade.
+
+Depois da implantação, falta criar o widget Turnstile para `jassinks.github.io`, cadastrar chaves privadas na área de secrets da Cloudflare (nunca no GitHub ou nesta conversa), e configurar o endereço público do Worker em `protocolo/config.js`. Confira o restante deste guia antes de receber dados reais.
+
+**URL de implantação:** https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fjassinks%2Fagenteacreditajoaoassink%2Ftree%2Fmain%2Fprotocolo%2Fimplementacao
+
+> Não compartilhe API tokens, ADMIN_TOKEN, ACCESS_PEPPER, TURNSTILE_SECRET, INGEST_TOKEN ou chaves de acompanhamento. O link público do Worker (`https://…workers.dev`) não é secreto.
+
+## 1) Criar serviços na sua conta Cloudflare (alternativa manual)
 
 Acesse [dash.cloudflare.com](https://dash.cloudflare.com). A conta pode ser a mesma usada em outros projetos, mas **não use os mesmos Workers, bancos, tokens nem secrets do FRESUNI**.
 
