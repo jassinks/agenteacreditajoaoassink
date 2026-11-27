@@ -1,0 +1,27 @@
+name: Validar sistema de protocolos
+on:
+  push:
+    paths:
+      - 'protocolo/implementacao/**'
+      - '.github/workflows/protocolos.yml'
+  pull_request:
+    paths:
+      - 'protocolo/implementacao/**'
+      - '.github/workflows/protocolos.yml'
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obter arquivos
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar sintaxe do Worker
+        run: node --check protocolo/implementacao/worker.js
+      - name: Testar API sem dados reais
+        run: node --test protocolo/implementacao/tests/worker.test.mjs
