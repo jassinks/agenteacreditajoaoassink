@@ -57,6 +57,24 @@ async function history(env,id){
   const rows=await env.DB.prepare('SELECT status, public_note AS note, next_step, created_at AS date FROM updates WHERE submission_id=? ORDER BY id ASC').bind(id).all();
   return rows.results||[];
 }
+const RESOLVED_STATUS = new Set(['Concluída', 'Não acolhida']);
+const DAY_MS = 86_400_000;
+
+function expiryDate(createdAt, events = []) {
+  let resolvedAt;
+  for (const event of events) {
+    if (RESOLVED_STATUS.has(event.status)) {
+      resolvedAt ??= event.date;
+    } else {
+      resolvedAt = undefined;
+    }
+  }
+  const start = new Date((resolvedAt ?? createdAt).endsWith('Z')
+    ? (resolvedAt ?? createdAt)
+    : (resolvedAt ?? createdAt).replace(' ', 'T') + 'Z');
+  return new Date(start.getTime() + (resolvedAt ? 180 : 365) * DAY_MS).toISOString();
+}
+
 async function submission(env,p){
   return env.DB.prepare('SELECT id,form_id,protocol,access_hash,email,title,details,category,status,next_step,created_at,updated_at FROM submissions WHERE protocol=?').bind(p).first();
 }
@@ -141,6 +159,7 @@ export default {
           return json({error:'Verificação de segurança não aprovada. Atualize a página e tente novamente.'},403,env,req);
         }
         const formId='site-'+crypto.randomUUID();
+        const expiresAt=expiryDate(new Date().toISOString());
         const protocol='JA-'+new Date().getUTCFullYear()+'-'+secureToken(9).toUpperCase();
         const accessKey=secureToken(32);
         await env.DB.batch([
@@ -148,7 +167,7 @@ export default {
             .bind(formId,protocol,await keyHash(protocol,accessKey,env.ACCESS_PEPPER),title,details,category),
           env.DB.prepare("INSERT INTO updates (submission_id,status,public_note,next_step,created_at,notified_at) SELECT id,'Recebida','Sua sugestão anônima foi registrada e aguarda triagem.','A equipe fará a triagem inicial.',datetime('now'),datetime('now') FROM submissions WHERE protocol=?").bind(protocol)
         ]);
-        return json({protocol,access_key:accessKey,anonymous:true,save_key_notice:'Guarde esta chave. Sem e-mail cadastrado não será possível recuperá-la.'},201,env,req);
+        return json({protocol,access_key:accessKey,expires_at:expiresAt,anonymous:true,save_key_notice:'Guarde esta chave. Sem e-mail cadastrado não será possível recuperá-la.'},201,env,req);
       }
       // Chamado apenas pelo Google Apps Script, autenticado por INGEST_TOKEN.
       if(path==='/api/intake'){
@@ -189,9 +208,14 @@ export default {
         if(!row || !equal(row.access_hash,await keyHash(p,key,env.ACCESS_PEPPER))){
           return json({error:'Protocolo ou chave inválidos'},401,env,req);
         }
+        const events=await history(env,row.id);
+        const expiresAt=expiryDate(row.created_at,events);
+        if(Date.parse(expiresAt)<=Date.now()){
+          return json({error:'O prazo para consultar este protocolo terminou.'},410,env,req);
+        }
         return json({
           protocol:row.protocol,title:row.title,status:row.status,next:row.next_step,
-          date:row.created_at,updated_at:row.updated_at,events:await history(env,row.id)
+          date:row.created_at,updated_at:row.updated_at,expires_at:expiresAt,events
         },200,env,req);
       }
       // Notificações de atualização: polling do Google Apps Script por timer.
