@@ -83,7 +83,7 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
     </form>
     <div class="feedback" id="consulta-mensagem" role="status" aria-live="polite"></div>
     <section id="consulta-resultado" class="result" hidden aria-label="Resultado da consulta">
-     <div class="head-result"><div><div class="meta" id="res-num"></div><h3 id="res-titulo"></h3><div class="meta" id="res-data"></div></div><span class="tag" id="res-status"></span></div>
+     <div class="head-result"><div><div class="meta" id="res-num"></div><h3 id="res-titulo"></h3><div class="meta" id="res-data"></div><div class="meta" id="res-expiry"></div></div><span class="tag" id="res-status"></span></div>
      <div class="next"><span class="label-caps">Próximo passo informado</span><p id="res-proximo"></p></div>
      <h3>Histórico de movimentações</h3><ol class="timeline" id="res-timeline"></ol>
      <p class="key-warning">Este histórico é individual. Evite exibi-lo em computadores ou dispositivos compartilhados.</p>
@@ -158,6 +158,7 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
   get('res-num').textContent='Protocolo '+code;
   get('res-titulo').textContent=record.title || 'Sugestão registrada';
   get('res-data').textContent='Registro: '+(record.date || 'Data indisponível');
+  get('res-expiry').textContent=record.expires_at ? 'Consulta até '+new Date(record.expires_at).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '';
   get('res-status').textContent=record.status || 'Em acompanhamento';
   get('res-proximo').textContent=record.next || 'Aguarde uma próxima atualização.';
   const list=get('res-timeline');
