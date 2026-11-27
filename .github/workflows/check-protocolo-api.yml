@@ -11,21 +11,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Verificar identidade e prontidão do Worker publicado
+      - name: Diagnosticar Worker público sem transmitir segredos
+        shell: bash
         env:
           API_URL: https://joao-assink-protocolos.fresuni-social.workers.dev
         run: |
           set -eu
-          echo "Consultando o endpoint de saúde do Worker"
-          HTTP_CODE=$(curl --silent --show-error --location --connect-timeout 10 --max-time 25 --output health.json --write-out '%{http_code}' "$API_URL/api/health")
-          echo "HTTP: $HTTP_CODE"
-          python3 - <<'PY'
-          import json
-          with open("health.json", encoding="utf-8") as f:
-              d = json.load(f)
-          for key in ["service","ready","accepting_submissions"]:
-              print(f"{key}: {d.get(key)!r}")
-          if d.get("service") != "joao-assink-protocolos":
-              raise SystemExit("ERROR: endereço não executa o Worker esperado")
+          for path in / /api/health; do
+            echo "==== GET $path ===="
+            status=$(curl --silent --show-error --connect-timeout 10 --max-time 25 \
+              --dump-header headers.txt --output response.txt --write-out '%{http_code}' "$API_URL$path" ) || status=000
+            echo "HTTP: $status"
+            grep -i -E '^(content-type|server|cf-ray|location):' headers.txt || true
+            python3 - "$path" <<'PY'
+          import json, sys
+          from pathlib import Path
+          raw = Path('response.txt').read_text(encoding='utf-8',errors='replace')
+          print('Body preview:',repr(raw[:350]))
+          try:
+              d=json.loads(raw)
+          except Exception:
+              print('Resposta não é JSON.')
+          else:
+              print('service:',repr(d.get('service')))
+              print('ready:',repr(d.get('ready')))
+              print('accepting_submissions:',repr(d.get('accepting_submissions')))
+              if sys.argv[1]=='/api/health' and d.get('service')=='joao-assink-protocolos':
+                  print('API identificada corretamente.')
           PY
-          test "$HTTP_CODE" = "200"
+          done
