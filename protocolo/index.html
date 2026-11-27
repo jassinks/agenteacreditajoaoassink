@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0000ff">
-<meta name="description" content="Demonstração do acompanhamento de sugestões por protocolo no site pessoal de João Assink.">
+<meta name="description" content="Consulta de protocolos e acompanhamento de sugestões de interesse coletivo no site pessoal de João Assink.">
 <title>Acompanhar protocolo | João Assink</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Figtree:wght@400;500;600;700;800&display=swap');
@@ -22,6 +22,12 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
 @media(max-width:780px){.steps{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.hero{padding-top:40px}.surface{padding:20px}.back{font-size:12px}}@media(max-width:430px){.steps{grid-template-columns:1fr 1fr;gap:8px}.step{padding:12px}.header-inner{padding:10px 15px}.mark{font-size:27px}h2{font-size:34px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .mode-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #c5cbea;background:#f4f6ff;border-radius:999px;color:#313a73;padding:7px 12px;font-weight:800;font-size:13px}
+.hero-nav{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 4px}
+.hero-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 17px;border-radius:7px;text-decoration:none;font-size:14px;font-weight:800;text-align:center}
+.hero-nav .hero-primary{color:#fff;background:#0000ff}
+.hero-nav .hero-secondary{color:#0000ee;border:2px solid #0000ff}
+.hero-nav a:focus-visible{outline:3px solid #178a48;outline-offset:3px}
+@media(max-width:560px){.hero-nav{flex-direction:column}.hero-nav a{width:100%}}
 .mode-pill[data-ready="yes"]{color:#166540;background:#eaf8ee;border-color:#bce2c7}
 .cta-link{display:inline-flex;text-decoration:none;align-items:center;justify-content:center;border-radius:7px;padding:12px 17px;background:var(--azul);color:#fff!important;font-weight:800}
 .cta-link[aria-disabled="true"]{background:#eef0f4;color:#566075!important;pointer-events:none}
@@ -47,6 +53,7 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
    <h1 id="tit">SUA IDEIA MERECE ACOMPANHAMENTO.</h1>
    <p>Um espaço para apresentar sugestões de interesse coletivo e acompanhar, com transparência, cada etapa da análise e da resposta.</p>
    <span id="service-status" class="mode-pill" role="status" aria-live="polite">Verificando disponibilidade...</span>
+   <nav class="hero-nav" aria-label="Acesso rápido aos protocolos"><a href="#form-consulta" class="hero-primary">CONSULTAR MEU PROTOCOLO</a><a href="enviar/" class="hero-secondary">CONHECER ENVIO DE SUGESTÕES</a></nav>
    <div class="notice" role="note"><span aria-hidden="true">ⓘ</span><div><strong>Canal pessoal, não institucional.</strong>Este espaço não pertence à Câmara Municipal, à Prefeitura ou a qualquer órgão público. Não substitui ouvidorias, serviços de saúde, canais de denúncia ou atendimento de urgência. Não oferecemos garantia de encaminhamento ou solução por autoridades públicas.</div></div>
   </section>
   <section aria-label="Como funciona o acompanhamento" class="steps">
@@ -66,7 +73,7 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
     <p id="entry-status" class="tiny" role="status">Verificando se o envio está disponível…</p>
     <div class="conspicuous"><strong>Para que serve o protocolo?</strong>O protocolo é um identificador do seu registro; a chave individual permite consultar os andamentos. Guarde os dois em local seguro. O número do protocolo sozinho não deve permitir consultar informações privadas.</div>
     <div class="tabbar"><h2 style="font-size:36px">Acompanhe seu registro</h2></div>
-    <p>Informe o número e a chave que foram apresentados no envio ou enviados ao seu e-mail. Não compartilhe a chave.</p>
+    <p>Informe o número e a chave apresentados ao registrar sua sugestão. Não compartilhe a chave.</p>
     <form id="form-consulta" autocomplete="off">
       <label for="numero">Número do protocolo</label>
       <input class="field" id="numero" required maxlength="80" spellcheck="false" placeholder="JA-2026-XXXXXXXXXXXX" autocapitalize="characters">
@@ -94,7 +101,7 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
  </div>
 </main>
 <footer class="footer"><div class="wrap"><p>Página pessoal e independente de João Assink. Não é canal oficial de órgão público.</p></div></footer>
-<script src="config.js?v=432ff2d"></script>
+<script src="config.js?v=20261127c"></script>
 <script>
 'use strict';
 (() => {
@@ -107,16 +114,18 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
   node.textContent=text;
   node.className='feedback '+(bad?'error':'ok');
  }
- function updateState(queryReady,createReady){
+ function updateState(queryReady,createReady,reason=''){
   serviceAvailable=queryReady;
   get('consultar').disabled=!queryReady;
-  get('service-status').textContent=queryReady?'Consulta de protocolos disponível':'Atendimento em preparação';
+  get('service-status').textContent=queryReady?
+    (createReady?'Consulta e envio de sugestões disponíveis':'Consulta disponível · Novos envios em preparação'):
+    'Sistema de protocolos temporariamente indisponível';
   get('service-status').dataset.ready=queryReady?'yes':'no';
   get('anon-entry').setAttribute('aria-disabled',createReady?'false':'true');
   get('anon-entry').tabIndex=createReady?0:-1;
   get('entry-status').textContent=createReady?
     'Envio sem identificação disponível. Guarde o protocolo e a chave exibidos ao concluir.':
-    'O recebimento de novas sugestões está fechado enquanto o aviso de privacidade é concluído.';
+    (reason || (queryReady?'A consulta funciona, mas o envio de novas sugestões ainda não está liberado.':'Não foi possível confirmar a disponibilidade. Tente novamente mais tarde.'));
   const canEmail=Boolean(createReady && cfg.emailIntakeEnabled && cfg.googleFormUrl);
   get('email-entry').hidden=!canEmail;
   if(canEmail)get('email-entry').href=cfg.googleFormUrl;
@@ -131,9 +140,12 @@ label{font-size:14px;font-weight:800;display:block;margin:17px 0 6px}.field{widt
    finally{clearTimeout(timer);}
    if(!resp.ok)throw Error('indisponível');
    const data=await resp.json();
-   const queryReady=data.ready===true;
+   const queryReady=data.service==='joao-assink-protocolos' && data.ready===true;
    const createReady=queryReady && data.accepting_submissions===true && cfg.privacyReady===true && Boolean(cfg.turnstileSiteKey);
-   updateState(queryReady,createReady);
+   const reason=queryReady && cfg.privacyReady!==true?
+     'A consulta funciona. Novos envios aguardam a conclusão dos requisitos de privacidade.':
+     'A consulta funciona. O recebimento de novas sugestões ainda não foi liberado.';
+   updateState(queryReady,createReady,reason);
   }catch(e){updateState(false,false);message('Não foi possível consultar a disponibilidade do serviço. Tente novamente mais tarde.',true);}
  }
  function addLine(parent,tag,content){
