@@ -6,6 +6,7 @@ on:
       - 'protocolo/config.js'
       - 'protocolo/index.html'
       - 'protocolo/enviar/index.html'
+      - 'protocolo/privacidade/index.html'
       - '.github/workflows/validar-acesso-protocolos.yml'
   workflow_dispatch:
 permissions:
@@ -24,13 +25,18 @@ jobs:
           page=Path('protocolo/index.html').read_text(encoding='utf-8')
           form=Path('protocolo/enviar/index.html').read_text(encoding='utf-8')
           config=Path('protocolo/config.js').read_text(encoding='utf-8')
+          privacy=Path('protocolo/privacidade/index.html').read_text(encoding='utf-8')
           assert 'href="protocolo/"' in home, 'Acesso pelo menu principal ausente'
           assert 'id="portal-live-status"' in home, 'Status da API na página inicial ausente'
           assert 'DEMONSTRAÇÃO · SISTEMA DE PROTOCOLOS' not in home, 'Texto antigo de demonstração'
           assert 'TESTAR ACOMPANHAMENTO POR PROTOCOLO' not in home, 'Botão antigo de demonstração'
           assert 'aria-label="Acesso rápido aos protocolos"' in page, 'Navegação acessível ausente'
           assert 'id="email-choice" hidden' in form, 'Modalidade de e-mail não integrada deve ficar oculta'
-          assert 'privacyReady: false' in config, 'Recebimento não pode abrir antes da privacidade'
+          assert 'emailIntakeEnabled: false' in config, 'Recebimento por e-mail ainda deve estar fechado'
+          if 'privacyReady: true' in config:
+              assert 'Aviso preliminar de privacidade' not in privacy, 'Aviso de privacidade ainda preliminar'
+              assert 'mailto:' in privacy and '365 dias' in privacy and '180 dias' in privacy, 'Faltam contato ou prazos no aviso'
+              assert 'privacy_ack:' in form, 'Formulário sem confirmação do aviso'
           for name,html in [('home',home),('protocol',page),('send',form)]:
               js=html.rsplit('<script>',1)[1].split('</script>',1)[0]
               Path('/tmp/protocolo-'+name+'.js').write_text(js,encoding='utf-8')
