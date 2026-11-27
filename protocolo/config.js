@@ -2,7 +2,7 @@
 // NUNCA colocar secrets, tokens privados, dados pessoais ou credenciais aqui.
 // Preencher após implantar o Cloudflare Worker e criar o Turnstile.
 window.PORTAL_CONFIG = Object.freeze({
-  apiBase: '',
+  apiBase: 'https://joao-assink-protocolos.fresuni-social.workers.dev',
   turnstileSiteKey: '',
   // Habilitar somente após concluir o aviso de privacidade e testes.
   privacyReady: false,
