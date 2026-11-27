@@ -116,13 +116,26 @@ jobs:
           if (!secrets.has('ACCESS_PEPPER')) {
             await putSecret('ACCESS_PEPPER', randomBytes(48).toString('base64url'));
           }
-          if (!secrets.has('ADMIN_TOKEN')) {
-            const admin = process.env.PROTOCOL_ADMIN_TOKEN?.trim();
-            if (admin && /^[A-Za-z0-9_-]{40,}$/.test(admin)) {
+          const admin = process.env.PROTOCOL_ADMIN_TOKEN?.trim();
+          if (admin && /^[A-Za-z0-9_-]{40,}$/.test(admin)) {
+            if (!secrets.has('ADMIN_TOKEN')) {
               await putSecret('ADMIN_TOKEN', admin);
             } else {
-              console.log('ADMIN_TOKEN ausente. O titular precisa fornecer uma credencial de gestão por canal seguro.');
+              const check = await fetch('https://joao-assink-protocolos.fresuni-social.workers.dev/api/admin/listar', {
+                method: 'POST',
+                headers: {Authorization: 'Bearer ' + admin, 'Content-Type': 'application/json'},
+                body: '{}',
+                signal: AbortSignal.timeout(15000)
+              });
+              if (check.status === 401) {
+                await putSecret('ADMIN_TOKEN', admin);
+              } else if (!check.ok) {
+                throw new Error('Não foi possível verificar a credencial de gestão antes de atualizar. HTTP ' + check.status);
+              }
+              await check.body?.cancel();
             }
+          } else if (!secrets.has('ADMIN_TOKEN')) {
+            console.log('ADMIN_TOKEN ausente. O titular precisa fornecer uma credencial de gestão por canal seguro.');
           }
 
           try {
