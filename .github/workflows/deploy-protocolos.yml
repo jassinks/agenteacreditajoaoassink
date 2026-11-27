@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/deploy-protocolos.yml'
+      - 'protocolo/implementacao/**'
 
 permissions:
   contents: read
