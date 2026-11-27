@@ -1,0 +1,36 @@
+name: Verificar API pública de protocolos
+on:
+  push:
+    paths:
+      - '.github/workflows/check-protocolo-api.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar a API pública sem credenciais
+        shell: bash
+        env:
+          API_URL: https://agenteacreditajoaoassink.fresuni-social.workers.dev
+        run: |
+          set -eu
+          echo "Testando /api/health no Worker informado"
+          CODE=$(curl -sS -L --retry 2 --connect-timeout 10 --max-time 25 -o health-response.json -w '%{http_code}' "$API_URL/api/health")
+          echo "HTTP $CODE"
+          python3 - <<'PY'
+          import json
+          try:
+              with open('health-response.json',encoding='utf-8') as f: body=json.load(f)
+          except Exception:
+              print("ERRO: a resposta não é JSON válido")
+              raise SystemExit(1)
+          print("service =",repr(body.get('service')))
+          print("ready =",repr(body.get('ready')))
+          print("accepting_submissions =",repr(body.get('accepting_submissions')))
+          if body.get('service') != 'joao-assink-protocolos':
+              raise SystemExit("ERRO: servidor não corresponde à API de protocolos esperada")
+          PY
+          if [ "$CODE" != "200" ]; then echo "ERRO: endpoint HTTP diferente de 200"; exit 1; fi
