@@ -75,7 +75,7 @@ export default {
       }});
     }
     if(path==='/api/health'&&req.method==='GET'){
-      const ready=!!(env.DB&&env.ADMIN_TOKEN&&env.INGEST_TOKEN&&env.ACCESS_PEPPER&&env.SITE_ORIGIN);
+      const ready=!!(env.DB&&typeof env.ADMIN_TOKEN==='string'&&env.ADMIN_TOKEN.length>=40&&typeof env.ACCESS_PEPPER==='string'&&env.ACCESS_PEPPER.length>=40&&env.SITE_ORIGIN);
       const accepting=ready&&env.INTAKE_ENABLED==='true'&&env.PRIVACY_READY==='true'&&!!env.TURNSTILE_SECRET;
       return json({
         service:'joao-assink-protocolos',
@@ -84,11 +84,22 @@ export default {
       },200,env,req);
     }
     if(req.method!=='POST'||!path.startsWith('/api/'))return json({error:'Não encontrado'},404,env,req);
-    if(!env.DB||!env.ADMIN_TOKEN||!env.INGEST_TOKEN||!env.ACCESS_PEPPER||!env.SITE_ORIGIN){
+    if(!env.DB||typeof env.ADMIN_TOKEN!=='string'||env.ADMIN_TOKEN.length<40||typeof env.ACCESS_PEPPER!=='string'||env.ACCESS_PEPPER.length<40||!env.SITE_ORIGIN){
       return json({error:'Serviço não configurado'},503,env,req);
     }
     if(req.headers.get('Origin')&&req.headers.get('Origin')!==env.SITE_ORIGIN){
       return json({error:'Origem não autorizada'},403,env,req);
+    }
+    // Limite aproximado por origem de conexão. Usamos hash temporário, sem salvar IP no D1.
+    // O Cloudflare também oferece proteção de borda; limites não substituem o Turnstile.
+    if(env.PUBLIC_LIMITER && ['/api/public/create','/api/consultar'].includes(path)){
+      try{
+        const ip=req.headers.get('CF-Connecting-IP') || 'sem-ip';
+        const key=(await digest('JA-rate:'+env.ACCESS_PEPPER+':'+ip)).slice(0,32);
+        const weight=path==='/api/public/create'?3:1;
+        const allowed=await env.PUBLIC_LIMITER.limit({key,delta:weight});
+        if(!allowed.success)return json({error:'Muitas tentativas. Tente novamente mais tarde.'},429,env,req);
+      }catch(e){return json({error:'Verificação temporariamente indisponível'},503,env,req);}
     }
     let b;
     try{b=await parse(req);}catch(e){return json({error:'Dados inválidos ou muito grandes'},400,env,req);}
