@@ -20,7 +20,7 @@ header{background:white;border-bottom:1px solid var(--border)}.top{max-width:110
 <a href="#conteudo" style="position:absolute;left:-9999px;top:0;background:white;padding:10px;z-index:10" onfocus="this.style.left='10px'" onblur="this.style.left='-9999px'">Pular para conteúdo</a>
 <header><div class="top"><a class="brand" href="../../">A GENTE ACREDITA</a><a class="back" href="../">← Consultar protocolos</a></div></header>
 <main class="wrap" id="conteudo"><span class="tag">João Assink · participação cidadã</span><h1>SUA VOZ TEM VEZ.</h1><p class="lead">Escolha como deseja apresentar uma ideia. Você não é obrigado a informar sua identidade para participar, mas o envio anônimo não permite receber notificações por e-mail.</p>
-<div class="choices"><section class="choice"><h2>Quero receber por e-mail</h2><p>Use o Google Forms para enviar sua sugestão com um endereço de e-mail para receber o protocolo e a chave de acompanhamento após a integração.</p><a id="google-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeutZdSqVwU8gfnqKWFVvTNx9V-o_G3PCDq1JSM5NU8u4s5-g/viewform" target="_blank" rel="noopener noreferrer">Abrir Google Forms</a><p class="muted">O e-mail informado identifica um meio de contato. O envio do protocolo só estará automático quando a integração estiver ativada.</p></section>
+<div class="choices"><section class="choice"><h2>Quero receber por e-mail</h2><p>Após a integração do Google Forms, será possível informar um e-mail para receber protocolo, chave de acompanhamento e avisos.</p><a id="google-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir Google Forms integrado</a><p id="google-status" class="muted">Envio por e-mail ainda não ativado. Não use formulários não integrados para obter protocolos.</p></section>
 <section class="choice"><h2>Prefiro não me identificar</h2><p>Envie diretamente neste site, sem preencher nome nem e-mail. Ao concluir, serão mostrados o protocolo e a chave privada, que precisarão ser guardados.</p><a href="#form-titulo">Ir ao formulário sem identificação</a><p class="muted">Não será possível recuperar a chave ou enviar notificações por e-mail.</p></section></div>
 <section class="panel" id="create-panel" aria-labelledby="form-titulo"><h2 id="form-titulo">Enviar sugestão sem identificação</h2><div class="note">Este canal é uma iniciativa pessoal e independente, não um serviço de denúncia, atendimento emergencial, Câmara ou Prefeitura. Os conteúdos serão analisados conforme a finalidade de participação cidadã.</div>
 <div id="not-ready" class="note warning" role="status" hidden><strong>Envio ainda não disponível.</strong> A interface está pronta, mas depende da ativação do servidor privado e do mecanismo de proteção contra envios automáticos. Não é possível registrar sugestões reais enquanto estiver em configuração.</div>
@@ -29,7 +29,7 @@ header{background:white;border-bottom:1px solid var(--border)}.top{max-width:110
 <label class="label" for="title">Assunto da sugestão</label><input class="field" id="title" maxlength="180" minlength="5" required placeholder="Resuma sua ideia em uma frase">
 <label class="label" for="details">O que você gostaria de sugerir?</label><textarea class="field" id="details" maxlength="3500" minlength="15" required placeholder="Explique sua ideia. Evite incluir nomes, endereços, telefones e informações de saúde de outras pessoas."></textarea><p class="muted">Não informe nomes, dados sensíveis ou detalhes que possam identificar você ou terceiros se desejar preservar o anonimato.</p>
 <div id="challenge" aria-label="Verificação de segurança"></div>
-<label class="check" for="aware"><input id="aware" type="checkbox" required><span>Entendi que o código e a chave serão exibidos apenas uma vez, que não terei recuperação por e-mail e que este não é um canal oficial de serviço público.</span></label>
+<label class="check" for="aware"><input id="aware" type="checkbox" required><span>Li o <a href="../privacidade/" target="_blank" rel="noopener noreferrer">aviso de privacidade</a> e entendi que a chave será mostrada apenas uma vez, não haverá recuperação por e-mail e este não é um serviço público oficial.</span></label>
 <button type="submit" class="primary" id="send" disabled>Enviar e gerar meu protocolo</button>
 <div class="messages" id="feedback" role="status" aria-live="polite"></div>
 </form></section>
@@ -48,11 +48,25 @@ const get=id=>document.getElementById(id);
 const form=get('anonymous-form');
 let turnstileToken='',turnstileWidget;
 if(cfg.googleFormUrl)get('google-link').href=cfg.googleFormUrl;
-const ready=Boolean(apiBase&&siteKey);
-if(!ready){get('not-ready').hidden=false;get('send').disabled=true;}
-window.addEventListener('load',()=>{
-  if(!ready)return;
-  if(typeof window.turnstile==='undefined'){get('feedback').textContent='A verificação de segurança não carregou. Atualize a página.';return;}
+let ready=false;
+get('not-ready').hidden=false;
+get('send').disabled=true;
+const enabledEmail=Boolean(cfg.emailIntakeEnabled && cfg.privacyReady && apiBase && cfg.googleFormUrl);
+get('google-link').hidden=!enabledEmail;
+get('google-status').textContent=enabledEmail?
+  'Envio integrado: o e-mail poderá receber protocolo e avisos depois da confirmação do serviço.':
+  'Envio por e-mail ainda não ativado. Não use formulários não integrados para obter protocolos.';
+window.addEventListener('load',async()=>{
+  if(!apiBase || !siteKey || cfg.privacyReady!==true)return;
+  try{
+    const response=await fetch(apiBase+'/api/health',{cache:'no-store'});
+    if(!response.ok)return;
+    const health=await response.json();
+    if(health.ready!==true || health.accepting_submissions!==true)return;
+  }catch(error){return;}
+  ready=true;
+  get('not-ready').hidden=true;
+  if(typeof window.turnstile==='undefined'){get('not-ready').hidden=false;get('feedback').textContent='A verificação de segurança não carregou. Atualize a página.';return;}
   turnstileWidget=window.turnstile.render('#challenge',{
     sitekey:siteKey,action:'anon_sugestao',
     callback:token=>{turnstileToken=token;get('send').disabled=false;},
