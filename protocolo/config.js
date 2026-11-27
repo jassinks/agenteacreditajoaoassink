@@ -4,5 +4,9 @@
 window.PORTAL_CONFIG = Object.freeze({
   apiBase: '',
   turnstileSiteKey: '',
+  // Habilitar somente após concluir o aviso de privacidade e testes.
+  privacyReady: false,
+  // Ativar somente depois dos gatilhos e e-mails do Google Apps Script funcionarem.
+  emailIntakeEnabled: false,
   googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeutZdSqVwU8gfnqKWFVvTNx9V-o_G3PCDq1JSM5NU8u4s5-g/viewform'
 });
