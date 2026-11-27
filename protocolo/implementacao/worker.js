@@ -75,7 +75,13 @@ export default {
       }});
     }
     if(path==='/api/health'&&req.method==='GET'){
-      return json({service:'joao-assink-protocolos',ready:!!(env.DB&&env.ADMIN_TOKEN&&env.INGEST_TOKEN&&env.ACCESS_PEPPER&&env.SITE_ORIGIN)},200,env,req);
+      const ready=!!(env.DB&&env.ADMIN_TOKEN&&env.INGEST_TOKEN&&env.ACCESS_PEPPER&&env.SITE_ORIGIN);
+      const accepting=ready&&env.INTAKE_ENABLED==='true'&&env.PRIVACY_READY==='true'&&!!env.TURNSTILE_SECRET;
+      return json({
+        service:'joao-assink-protocolos',
+        ready,
+        accepting_submissions:accepting
+      },200,env,req);
     }
     if(req.method!=='POST'||!path.startsWith('/api/'))return json({error:'Não encontrado'},404,env,req);
     if(!env.DB||!env.ADMIN_TOKEN||!env.INGEST_TOKEN||!env.ACCESS_PEPPER||!env.SITE_ORIGIN){
@@ -90,9 +96,14 @@ export default {
       // Cadastro anônimo a partir do próprio site.
       // Turnstile Siteverify é obrigatório; o Worker não armazena e-mail ou nome.
       if(path==='/api/public/create'){
+        if(env.INTAKE_ENABLED!=='true'||env.PRIVACY_READY!=='true'){
+          return json({error:'Recebimento de sugestões ainda não habilitado'},503,env,req);
+        }
         if(!env.TURNSTILE_SECRET) return json({error:'Cadastro anônimo ainda não configurado'},503,env,req);
         const title=clean(b.title,180),details=clean(b.details,3500),category=clean(b.category,80);
         const challenge=clean(b.turnstile_token,2048);
+        const allowed=new Set(['Acessibilidade e inclusão','Educação','Transporte','Saúde','Comunidade e bairros','Outro assunto coletivo']);
+        if(!allowed.has(category)) return json({error:'Tema inválido'},400,env,req);
         if(title.length<5||details.length<15||!challenge){
           return json({error:'Informe assunto, descrição e verificação de segurança'},400,env,req);
         }
@@ -124,10 +135,13 @@ export default {
       // Chamado apenas pelo Google Apps Script, autenticado por INGEST_TOKEN.
       if(path==='/api/intake'){
         if(!authorized(req,env.INGEST_TOKEN))return json({error:'Não autorizado'},401,env,req);
+        if(env.INTAKE_ENABLED!=='true'||env.PRIVACY_READY!=='true'){
+          return json({error:'Recebimento de sugestões ainda não habilitado'},503,env,req);
+        }
         const formId=clean(b.form_id,180),email=clean(b.email,200).toLowerCase();
         const title=clean(b.title,180),category=clean(b.category,80);
         const details=clean(b.details,3500);
-        if(!formId||!title||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        if(!formId||title.length<5||details.length<15||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
           return json({error:'Envio incompleto'},400,env,req);
         }
         const old=await env.DB.prepare('SELECT id,protocol,email FROM submissions WHERE form_id=?').bind(formId).first();
