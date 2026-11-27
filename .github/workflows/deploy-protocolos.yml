@@ -44,6 +44,12 @@ jobs:
         run: |
           : "${CLOUDFLARE_API_TOKEN:?Cadastre CLOUDFLARE_API_TOKEN nos secrets do GitHub Actions}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Cadastre CLOUDFLARE_ACCOUNT_ID nos secrets do GitHub Actions}"
+          CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
+          export CLOUDFLARE_ACCOUNT_ID
+          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-fA-F]{32}$ ]]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID deve conter somente os 32 caracteres do ID da conta Cloudflare."
+            exit 1
+          fi
           npx --no-install wrangler deploy --config wrangler.toml
           npx --no-install wrangler d1 migrations apply DB --remote --config wrangler.toml
       - name: Verificar identificação da API e recebimento fechado
