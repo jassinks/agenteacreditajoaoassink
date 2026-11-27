@@ -5,7 +5,7 @@
   "type": "module",
   "description": "API independente para protocolo e acompanhamento de sugestões, Cloudflare Worker com D1.",
   "scripts": {
-    "deploy": "npm run check && npm run test && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "npm run check && npm run test && wrangler deploy && wrangler d1 migrations apply DB --remote",
     "db:migrations:apply": "wrangler d1 migrations apply DB --remote",
     "check": "node --check worker.js",
     "test": "node --test tests/worker.test.mjs"
