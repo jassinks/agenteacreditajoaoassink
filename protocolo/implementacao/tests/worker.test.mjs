@@ -20,6 +20,9 @@ function fakeDB() {
     throw new Error('Consulta first não simulada: ' + sql);
    },
    async all() {
+    if (sql.startsWith('SELECT name FROM sqlite_master')) {
+      return { results:[{name:'submissions'},{name:'updates'}] };
+    }
     if (sql.startsWith('SELECT status, public_note')) {
       return { results: updates.filter(x => x.submission_id === args[0])
         .map(x => ({ status: x.status, note: x.public_note, next_step: x.next_step, date: x.created_at })) };
