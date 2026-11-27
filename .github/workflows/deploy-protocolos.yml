@@ -31,15 +31,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verificar código e bloqueio de recebimento
+      - name: Verificar código e configuração do recebimento
         run: |
           npm run check
           npm test
           grep -Fx 'name = "joao-assink-protocolos"' wrangler.toml
           grep -Fx 'main = "worker.js"' wrangler.toml
           grep -Fx 'database_name = "joao_assink_protocolos"' wrangler.toml
-          grep -Fx 'INTAKE_ENABLED = "false"' wrangler.toml
-          grep -Fx 'PRIVACY_READY = "false"' wrangler.toml
+          grep -Fx 'INTAKE_ENABLED = "true"' wrangler.toml
+          grep -Fx 'PRIVACY_READY = "true"' wrangler.toml
+          grep -Fx 'EMAIL_INTAKE_ENABLED = "false"' wrangler.toml
       - name: Instalar Wrangler
         run: npm install --no-audit --no-fund
       - name: Publicar Worker e aplicar migrações D1
@@ -200,19 +201,19 @@ jobs:
           }
           NODE
           npx --no-install wrangler d1 migrations apply DB --remote --config wrangler.toml
-      - name: Verificar identificação da API e recebimento fechado
+      - name: Verificar disponibilidade do envio pelo site
         run: |
           curl --fail --silent --show-error --max-time 15 \
             'https://joao-assink-protocolos.fresuni-social.workers.dev/api/health' |
           node -e '
             const health = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
             if (health.service !== "joao-assink-protocolos" ||
-                health.accepting_submissions !== false) {
-              throw new Error("A API publicada não confirmou o serviço esperado com recebimento fechado.");
+                health.ready !== true || health.accepting_submissions !== true) {
+              throw new Error("A API publicada não confirmou a disponibilidade do envio pelo site.");
             }
-            console.log("API publicada. Recebimento fechado. Infraestrutura pronta: " + (health.ready === true));
+            console.log("API publicada. Envio pelo site disponível.");
           '
-      - name: Verificar acesso administrativo e bloqueio de recebimento
+      - name: Verificar autenticação, Turnstile e bloqueio de e-mail
         env:
           PROTOCOL_ADMIN_TOKEN: ${{ secrets.PROTOCOL_ADMIN_TOKEN }}
         run: |
@@ -221,21 +222,21 @@ jobs:
           const origin = 'https://jassinks.github.io';
           const credential = process.env.PROTOCOL_ADMIN_TOKEN?.trim();
 
-          async function post(path, token, requestOrigin = origin) {
+          async function post(path, token, requestOrigin = origin, body = {}) {
             const headers = { 'Content-Type': 'application/json', Origin: requestOrigin };
             if (token) headers.Authorization = 'Bearer ' + token;
             return fetch(api + path, {
               method: 'POST',
               headers,
-              body: '{}',
+              body: JSON.stringify(body),
               signal: AbortSignal.timeout(15000)
             });
           }
 
           const health = await fetch(api + '/api/health', { signal: AbortSignal.timeout(15000) });
           const state = await health.json();
-          if (!health.ok || state.accepting_submissions !== false) {
-            throw new Error('Recebimento público não confirmado como fechado.');
+          if (!health.ok || state.accepting_submissions !== true) {
+            throw new Error('Recebimento pelo site indisponível.');
           }
           if (!credential) {
             console.log('Credencial administrativa indisponível para o teste.');
@@ -247,10 +248,15 @@ jobs:
             ['/api/admin/listar', 'credencial-invalida', origin, 401],
             ['/api/admin/listar', credential, 'https://example.invalid', 403],
             ['/api/admin/listar', credential, origin, 200],
-            ['/api/public/create', undefined, origin, 503],
+            ['/api/admin/verificar-envio', credential, origin, 404],
+            ['/api/public/create', undefined, origin, 400],
+            ['/api/public/create', undefined, origin, 403, {
+              title: 'Sugestão fictícia', details: 'Teste de rejeição do desafio pelo servidor.',
+              category: 'Educação', privacy_ack: true, turnstile_token: 'token-de-teste-invalido'
+            }],
           ];
-          for (const [path, token, host, expected] of checks) {
-            const response = await post(path, token, host);
+          for (const [path, token, host, expected, body] of checks) {
+            const response = await post(path, token, host, body);
             if (response.status !== expected) {
               throw new Error(path + ' retornou HTTP ' + response.status + ', esperado ' + expected);
             }
@@ -263,40 +269,4 @@ jobs:
             }
             console.log(path + ': HTTP ' + expected);
           }
-          NODE
-      - name: Testar protocolo fictício no banco de produção
-        env:
-          PROTOCOL_ADMIN_TOKEN: ${{ secrets.PROTOCOL_ADMIN_TOKEN }}
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          const api = 'https://joao-assink-protocolos.fresuni-social.workers.dev';
-          async function post(path, data, expected, admin = false) {
-            const headers = { 'Content-Type': 'application/json', Origin: 'https://jassinks.github.io' };
-            if (admin) headers.Authorization = 'Bearer ' + process.env.PROTOCOL_ADMIN_TOKEN.trim();
-            const res = await fetch(api + path, { method: 'POST', body: JSON.stringify(data), headers, signal: AbortSignal.timeout(15000) });
-            assert.equal(res.status, expected, path);
-            return res.json();
-          }
-          await post('/api/admin/verificar-envio', {}, 401);
-          const sample = await post('/api/admin/verificar-envio', {}, 201, true);
-          assert.match(sample.protocol, /^JA-/);
-          const lookup = { protocol: sample.protocol, access_key: sample.access_key };
-          try {
-            assert.match(sample.access_key, /^[A-Za-z0-9_-]{43}$/);
-            const created = await post('/api/consultar', lookup, 200);
-            assert.equal(created.status, 'Recebida');
-            assert.ok(Date.parse(created.expires_at) > Date.now() + 364 * 86400000);
-            await post('/api/consultar', { ...lookup, access_key: 'incorreta' }, 401);
-            await post('/api/admin/atualizar', {
-              protocol: sample.protocol, status: 'Concluída', public_note: 'Teste concluído.', next_step: 'Encerrado.'
-            }, 200, true);
-            const resolved = await post('/api/consultar', lookup, 200);
-            assert.equal(resolved.status, 'Concluída');
-            assert.ok(Math.abs(Date.parse(resolved.expires_at) - Date.now() - 180 * 86400000) < 60000);
-          } finally {
-            await post('/api/admin/excluir', { protocol: sample.protocol, confirm: 'EXCLUIR' }, 200, true);
-          }
-          await post('/api/consultar', lookup, 401);
-          console.log('Criação, chave, consulta, resolução, prazo e exclusão confirmados.');
           NODE

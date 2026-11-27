@@ -24,34 +24,35 @@ p,li{max-width:800px}li{margin:8px 0}footer{border-top:1px solid var(--border);b
 <main>
 <span class="badge">Transparência · Proteção de dados</span>
 <h1>PRIVACIDADE E PROTOCOLOS</h1>
-<p>Este documento descreve como foi planejado o recebimento e acompanhamento de sugestões no projeto pessoal de João Assink, independente de qualquer órgão público.</p>
-<div class="notice"><strong>Serviço em preparação.</strong> O recebimento de solicitações reais está desativado. Este aviso é uma versão preliminar e será concluído antes da abertura do canal. Não envie dados pessoais, denúncias, dados médicos nem documentos por este site enquanto a ativação não for anunciada.</div>
+<p>Este documento descreve como funciona o recebimento e o acompanhamento de sugestões no projeto pessoal de João Assink, independente de qualquer órgão público.</p>
+<div class="notice"><strong>Envio sem identificação.</strong> Escreva apenas sobre a proposta coletiva. Evite dados pessoais seus ou de terceiros e guarde a chave de consulta.</div>
 <h2>1. Responsável e finalidade</h2>
 <p>A iniciativa é pessoal e independente, sob responsabilidade de João Assink. O objetivo do sistema é receber sugestões de interesse coletivo, registrar seu andamento e apresentar respostas sobre a análise feita pela equipe do projeto. Não é uma ouvidoria pública nem um protocolo oficial da Câmara ou da Prefeitura.</p>
 <h2>2. Quais informações serão recebidas</h2>
-<p>Na modalidade sem identificação: tema, assunto e descrição, sem campos de nome, telefone ou e-mail. O sistema deverá emitir um número de protocolo e uma chave individual, guardando somente a versão criptográfica derivada da chave no banco de dados. Não é possível garantir anonimato absoluto: os provedores de conexão e segurança processam informações técnicas e o texto pode identificar alguém.</p>
-<p>Na modalidade com e-mail, quando habilitada, o formulário do Google coletará o endereço de e-mail para enviar protocolo, chave e avisos de atualização. O envio por esse serviço ainda depende de integração e testes.</p>
+<p>Na modalidade sem identificação: tema, assunto e descrição, sem campos de nome, telefone ou e-mail. O sistema emite um número de protocolo e uma chave individual, guardando somente a versão criptográfica derivada da chave no banco de dados. Não é possível garantir anonimato absoluto: os provedores de conexão e segurança processam informações técnicas e o texto pode identificar alguém.</p>
+<p>O envio pelo site dispensa cadastro e funciona sem notificações por e-mail.</p>
 <h2>3. Para que os dados serão utilizados</h2>
 <p>Os dados serão tratados exclusivamente para registrar sugestões, organizar análise interna, permitir consulta individual e comunicar o andamento. <strong>Não serão coletados para propaganda eleitoral ou inclusão automática em listas de campanha.</strong> As informações não serão publicadas em repositórios do GitHub nem exibidas publicamente.</p>
+<p>Se você informar voluntariamente algum dado pessoal na sugestão, o tratamento para essa finalidade se baseia na autorização dada no formulário (art. 7º, I, da LGPD). Você pode revogar essa autorização pelo contato abaixo. Envie somente as informações necessárias para descrever a proposta.</p>
 <h2>4. Quem poderá acessar</h2>
-<p>Somente as pessoas autorizadas a analisar solicitações deverão acessar o conteúdo. O projeto utilizará GitHub Pages para as páginas públicas e, após a ativação, um servidor Cloudflare Workers e banco Cloudflare D1 para registros protegidos. Na opção por e-mail, Google Forms e Google Apps Script participarão do processamento e da entrega de mensagens. Cada serviço está sujeito às respectivas práticas de privacidade e segurança.</p>
+<p>João Assink e as pessoas que ele autorizar podem analisar os registros no painel. O GitHub Pages publica as páginas e a Cloudflare protege o envio com Turnstile, executa a API e armazena os protocolos em seu banco D1. As páginas públicas não exibem a lista de registros.</p>
 <h2>5. Cuidados e limites</h2>
 <p>Não informe CPF, prontuários, documentos, dados de saúde, endereço detalhado, opiniões políticas, nomes de terceiros ou outros dados sensíveis. Não utilize o sistema para denunciar crimes, relatar situações de risco imediato ou solicitar atendimento médico. Nessas situações, procure os canais oficiais competentes.</p>
 <h2>6. Acesso, correção e exclusão</h2>
-<p>Para solicitar acesso, correção ou exclusão de dados, escreva para João Assink em <a href="mailto:joaoassink135@gmail.com">joaoassink135@gmail.com</a>. Se tiver um protocolo, informe o número para facilitar a localização. Guarde a chave individual para usar na página de consulta. A exclusão poderá observar obrigações legais de conservação, quando aplicáveis.</p>
+<p>Para solicitar acesso, correção ou exclusão de dados, escreva para João Assink em <a href="mailto:joaoassink135@gmail.com">joaoassink135@gmail.com</a>. Se tiver um protocolo, informe o número para facilitar a localização. A equipe pode solicitar informações adicionais para confirmar que o pedido se refere aos seus dados. Guarde a chave individual para usar na página de consulta. A exclusão poderá observar obrigações legais de conservação, quando aplicáveis.</p>
 <h2>7. Prazo de guarda</h2>
 <p>A equipe trabalhará para analisar cada sugestão, registrar o que foi feito e dar uma devolutiva em até 365 dias corridos a partir do registro.</p>
 <ul>
 <li><strong>Sugestões em andamento.</strong> O prazo máximo de guarda é de 365 dias corridos a partir do registro.</li>
 <li><strong>Sugestões resolvidas.</strong> A resolução inicia um novo prazo de guarda. O protocolo continua disponível para consulta por 180 dias corridos a partir da data da resolução. Por exemplo, uma sugestão resolvida no 300º dia permanece disponível até o 480º dia.</li>
 </ul>
-<p>Ao fim do prazo, o protocolo deixará de ficar disponível para consulta. Quando o envio por e-mail estiver habilitado, quem informar um endereço receberá um aviso automático sobre a data de exclusão. Para envios sem e-mail, a data-limite precisa ser informada na confirmação do registro.</p>
-<p>A exclusão automática e o envio dos avisos precisam ser implantados e testados antes da abertura. O procedimento também precisa cobrir as respostas guardadas no Google Forms, caso esse formulário seja habilitado, e o prazo de expiração das cópias de recuperação.</p>
+<p>A confirmação exibe a data-limite inicial. Ao fim do prazo, a consulta é bloqueada, e a próxima rotina programada remove o protocolo e seu histórico do banco ativo.</p>
+<p>Cópias técnicas de recuperação podem permanecer temporariamente na Cloudflare até expirar a janela do serviço. Se uma cópia for restaurada, a rotina volta a remover os registros vencidos.</p>
 <h2>8. Segurança dos códigos</h2>
-<p>A chave individual de acompanhamento é uma informação privada. O projeto não deve colocá-la em URLs públicas nem em códigos do GitHub. Se a pessoa perder a chave de um envio sem e-mail, não haverá recuperação automática. Para envios por e-mail, os avisos somente poderão ser enviados após a conclusão da integração.</p>
+<p>A chave individual de acompanhamento é uma informação privada. O projeto não deve colocá-la em URLs públicas nem em códigos do GitHub. Se a pessoa perder a chave, não haverá recuperação automática.</p>
 <h2>9. Atualizações deste aviso</h2>
-<p>Esta versão preliminar é de novembro de 2026. Antes de abrir o serviço, serão informados aqui a base legal do tratamento e os procedimentos para exercer os direitos sobre seus dados.</p>
+<p>Última atualização em 27 de novembro de 2026.</p>
 <p><a href="../">Voltar à consulta de protocolos</a></p>
 </main>
-<footer>João Assink · Página pessoal e independente · Aviso preliminar de privacidade</footer>
+<footer>João Assink · Página pessoal e independente · Aviso de privacidade</footer>
 </body></html>

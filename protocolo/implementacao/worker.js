@@ -138,7 +138,7 @@ WHERE email IS NULL AND id IN (
           ready=found.has('submissions')&&found.has('updates');
         } catch(e){ ready=false; }
       }
-      const accepting=ready&&env.INTAKE_ENABLED==='true'&&env.PRIVACY_READY==='true'&&!!env.TURNSTILE_SECRET;
+      const accepting=ready&&env.INTAKE_ENABLED==='true'&&env.PRIVACY_READY==='true'&&!!env.TURNSTILE_SECRET&&!!env.PUBLIC_LIMITER;
       return json({
         service:'joao-assink-protocolos',
         ready,
@@ -172,7 +172,8 @@ WHERE email IS NULL AND id IN (
         if(env.INTAKE_ENABLED!=='true'||env.PRIVACY_READY!=='true'){
           return json({error:'Recebimento de sugestões ainda não habilitado'},503,env,req);
         }
-        if(!env.TURNSTILE_SECRET) return json({error:'Cadastro anônimo ainda não configurado'},503,env,req);
+        if(!env.TURNSTILE_SECRET||!env.PUBLIC_LIMITER) return json({error:'Envio sem identificação indisponível'},503,env,req);
+        if(b.privacy_ack!==true) return json({error:'Confirme a leitura do aviso de privacidade.'},400,env,req);
         const title=clean(b.title,180),details=clean(b.details,3500),category=clean(b.category,80);
         const challenge=clean(b.turnstile_token,2048);
         const allowed=new Set(['Acessibilidade e inclusão','Educação','Transporte','Saúde','Comunidade e bairros','Outro assunto coletivo']);
@@ -200,7 +201,7 @@ WHERE email IS NULL AND id IN (
       // Chamado apenas pelo Google Apps Script, autenticado por INGEST_TOKEN.
       if(path==='/api/intake'){
         if(!authorized(req,env.INGEST_TOKEN))return json({error:'Não autorizado'},401,env,req);
-        if(env.INTAKE_ENABLED!=='true'||env.PRIVACY_READY!=='true'){
+        if(env.EMAIL_INTAKE_ENABLED!=='true'||env.INTAKE_ENABLED!=='true'||env.PRIVACY_READY!=='true'){
           return json({error:'Recebimento de sugestões ainda não habilitado'},503,env,req);
         }
         const formId=clean(b.form_id,180),email=clean(b.email,200).toLowerCase();
@@ -262,13 +263,6 @@ WHERE email IS NULL AND id IN (
       }
       if(path.startsWith('/api/admin/')){
         if(!authorized(req,env.ADMIN_TOKEN))return json({error:'Não autorizado'},401,env,req);
-        if(path==='/api/admin/verificar-envio' && env.INTAKE_ENABLED==='false'){
-          const sample=await createAnonymousSubmission(env,
-            '[TESTE TEMPORÁRIO] Verificação da implantação',
-            'Registro fictício para verificar a criação e a consulta de protocolos.',
-            'Outro assunto coletivo');
-          return json(sample,201,env,req);
-        }
         if(path==='/api/admin/listar'){
           const offset=Number(b.offset ?? 0);
           if(!Number.isSafeInteger(offset)||offset<0||offset>100000)return json({error:'Página inválida'},400,env,req);

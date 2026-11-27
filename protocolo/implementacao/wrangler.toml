@@ -5,9 +5,9 @@ workers_dev = true
 
 [vars]
 SITE_ORIGIN = "https://jassinks.github.io"
-# Comece sem permitir novos registros até concluir a implantação e os testes.
-INTAKE_ENABLED = "false"
-PRIVACY_READY = "false"
+INTAKE_ENABLED = "true"
+PRIVACY_READY = "true"
+EMAIL_INTAKE_ENABLED = "false"
 
 [[d1_databases]]
 binding = "DB"

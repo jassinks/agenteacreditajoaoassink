@@ -128,7 +128,7 @@ test('fluxo completo: cadastro, chave, consulta, gestão, atualização e exclus
   return new Response(JSON.stringify({success:true,hostname:'jassinks.github.io',action:'anon_sugestao'}),{status:200,headers:{'Content-Type':'application/json'}});
  };
  try{
-  const created=await call(e,'/api/public/create',{title:'Acesso à biblioteca',details:'Proposta de ampliar o acesso comunitário às bibliotecas.',category:'Educação',turnstile_token:'turnstile-ok'});
+  const created=await call(e,'/api/public/create',{title:'Acesso à biblioteca',details:'Proposta de ampliar o acesso comunitário às bibliotecas.',category:'Educação',turnstile_token:'turnstile-ok',privacy_ack:true});
   assert.equal(created.status,201);
   assert.match(created.body.protocol,/^JA-\d{4}-/);
   assert.ok(created.body.access_key.length>=40);
