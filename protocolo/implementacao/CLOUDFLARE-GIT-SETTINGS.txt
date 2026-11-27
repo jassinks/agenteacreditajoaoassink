@@ -1,0 +1,9 @@
+# Cloudflare Git integration: configuration for the independent API
+# In Cloudflare > Workers & Pages > Settings > Build select
+# Repository: jassinks/agenteacreditajoaoassink
+# Root directory: protocolo/implementacao
+# Deploy command: npm run deploy
+# Build command: (empty; package manager install is automatic)
+# This project must be a SCRIPT Worker, not a static-assets-only Worker.
+# The "name" in wrangler.toml determines Worker public URL.
+# Only open intake after secrets, Turnstile, privacy and human triage are ready.
