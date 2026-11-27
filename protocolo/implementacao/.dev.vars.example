@@ -1,0 +1,7 @@
+# MODELO SEM VALORES REAIS. Nunca publique .dev.vars com secrets.
+# Gere chaves distintas e longas no seu gerenciador de senhas.
+ADMIN_TOKEN=
+ACCESS_PEPPER=
+TURNSTILE_SECRET=
+# Opcional, somente se integrar Google Forms:
+INGEST_TOKEN=
