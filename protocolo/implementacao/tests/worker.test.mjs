@@ -171,3 +171,31 @@ test('fluxo completo: cadastro, chave, consulta, gestão, atualização e exclus
   assert.equal(missing.status,401);
  } finally{globalThis.fetch=realFetch;}
 });
+
+test('limpeza do D1 respeita prazo de resolução e preserva registros com e-mail',async()=>{
+ const {DatabaseSync}=await import('node:sqlite');
+ const {readFileSync}=await import('node:fs');
+ const db=new DatabaseSync(':memory:');
+ try{
+  db.exec(readFileSync(new URL('../migrations/0001_init.sql',import.meta.url),'utf8'));
+  const now=Date.parse('2026-11-27T12:00:00Z');
+  const ago=days=>new Date(now-days*86_400_000).toISOString().slice(0,19).replace('T',' ');
+  const insert=db.prepare('INSERT INTO submissions (form_id,protocol,access_hash,email,title,created_at) VALUES (?,?,?,?,?,?)');
+  const update=db.prepare('INSERT INTO updates (submission_id,status,public_note,created_at) VALUES (?,?,?,?)');
+  function seed(protocol,age,events,email=null) {
+   const {lastInsertRowid}=insert.run(protocol,protocol,'hash',email,'Fictício',ago(age));
+   for(const [status,days] of events) update.run(lastInsertRowid,status,'Teste',ago(days));
+  }
+  seed('aberta-vencida',366,[['Recebida',366]]);
+  seed('aberta-ativa',364,[['Recebida',364]]);
+  seed('resolvida-ativa',402,[['Recebida',402],['Concluída',150]]);
+  seed('resolvida-vencida',420,[['Recebida',420],['Concluída',181],['Concluída',10]]);
+  seed('reaberta-vencida',420,[['Recebida',420],['Concluída',181],['Em análise',10]]);
+  seed('com-email',500,[['Recebida',500]],'teste@example.invalid');
+  const env={DB:{prepare(sql){return {bind(...parameters){return {run(){return {meta:db.prepare(sql).run(...parameters)};}};}};}}};
+  await worker.scheduled({scheduledTime:now},env);
+  assert.deepEqual(db.prepare('SELECT protocol FROM submissions ORDER BY protocol').all().map(row=>row.protocol),
+   ['aberta-ativa','com-email','resolvida-ativa']);
+  assert.equal(db.prepare('SELECT count(*) AS count FROM updates').get().count,4);
+ }finally{db.close();}
+});

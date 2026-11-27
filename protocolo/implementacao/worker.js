@@ -78,7 +78,44 @@ function expiryDate(createdAt, events = []) {
 async function submission(env,p){
   return env.DB.prepare('SELECT id,form_id,protocol,access_hash,email,title,details,category,status,next_step,created_at,updated_at FROM submissions WHERE protocol=?').bind(p).first();
 }
+async function createAnonymousSubmission(env,title,details,category){
+  const formId='site-'+crypto.randomUUID();
+  const now=new Date();
+  const expiresAt=expiryDate(now.toISOString());
+  const protocol='JA-'+now.getUTCFullYear()+'-'+secureToken(9).toUpperCase();
+  const accessKey=secureToken(32);
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO submissions (form_id,protocol,access_hash,email,title,details,category,status,next_step,created_at,updated_at) VALUES (?,?,?,NULL,?,?,?,'Recebida','A equipe fará a triagem inicial.',datetime('now'),datetime('now'))")
+      .bind(formId,protocol,await keyHash(protocol,accessKey,env.ACCESS_PEPPER),title,details,category),
+    env.DB.prepare("INSERT INTO updates (submission_id,status,public_note,next_step,created_at,notified_at) SELECT id,'Recebida','Sua sugestão anônima foi registrada e aguarda triagem.','A equipe fará a triagem inicial.',datetime('now'),datetime('now') FROM submissions WHERE protocol=?").bind(protocol)
+  ]);
+  return {protocol,access_key:accessKey,expires_at:expiresAt,anonymous:true,save_key_notice:'Guarde esta chave. Sem e-mail cadastrado não será possível recuperá-la.'};
+}
+
 export default {
+  async scheduled(controller,env){
+    const cutoff=new Date(controller.scheduledTime).toISOString();
+    const result=await env.DB.prepare(`DELETE FROM submissions
+WHERE email IS NULL AND id IN (
+  SELECT s.id FROM submissions AS s
+  WHERE s.email IS NULL AND datetime(
+    (SELECT u.created_at FROM updates AS u
+     WHERE u.submission_id=s.id AND u.status IN ('Concluída','Não acolhida')
+       AND u.id>COALESCE(
+         (SELECT MAX(previous.id) FROM updates AS previous
+          WHERE previous.submission_id=s.id AND previous.status NOT IN ('Concluída','Não acolhida')),0)
+     ORDER BY u.id LIMIT 1),
+    '+180 days'
+  ) <= datetime(?)
+  UNION
+  SELECT s.id FROM submissions AS s
+  WHERE s.email IS NULL
+    AND COALESCE((SELECT u.status FROM updates AS u WHERE u.submission_id=s.id ORDER BY u.id DESC LIMIT 1), 'Recebida')
+      NOT IN ('Concluída','Não acolhida')
+    AND datetime(s.created_at,'+365 days') <= datetime(?)
+)`).bind(cutoff,cutoff).run();
+    console.log('Protocolos sem e-mail excluídos por prazo:', result.meta?.changes ?? 0);
+  },
   async fetch(req,env){
     const path=new URL(req.url).pathname.replace(/\/+$/,'')||'/';
     if(req.method==='OPTIONS'){
@@ -158,16 +195,7 @@ export default {
         if(!validated?.success||validated.hostname!==hostname||validated.action!=='anon_sugestao'){
           return json({error:'Verificação de segurança não aprovada. Atualize a página e tente novamente.'},403,env,req);
         }
-        const formId='site-'+crypto.randomUUID();
-        const expiresAt=expiryDate(new Date().toISOString());
-        const protocol='JA-'+new Date().getUTCFullYear()+'-'+secureToken(9).toUpperCase();
-        const accessKey=secureToken(32);
-        await env.DB.batch([
-          env.DB.prepare("INSERT INTO submissions (form_id,protocol,access_hash,email,title,details,category,status,next_step,created_at,updated_at) VALUES (?,?,?,NULL,?,?,?,'Recebida','A equipe fará a triagem inicial.',datetime('now'),datetime('now'))")
-            .bind(formId,protocol,await keyHash(protocol,accessKey,env.ACCESS_PEPPER),title,details,category),
-          env.DB.prepare("INSERT INTO updates (submission_id,status,public_note,next_step,created_at,notified_at) SELECT id,'Recebida','Sua sugestão anônima foi registrada e aguarda triagem.','A equipe fará a triagem inicial.',datetime('now'),datetime('now') FROM submissions WHERE protocol=?").bind(protocol)
-        ]);
-        return json({protocol,access_key:accessKey,expires_at:expiresAt,anonymous:true,save_key_notice:'Guarde esta chave. Sem e-mail cadastrado não será possível recuperá-la.'},201,env,req);
+        return json(await createAnonymousSubmission(env,title,details,category),201,env,req);
       }
       // Chamado apenas pelo Google Apps Script, autenticado por INGEST_TOKEN.
       if(path==='/api/intake'){
@@ -234,6 +262,13 @@ export default {
       }
       if(path.startsWith('/api/admin/')){
         if(!authorized(req,env.ADMIN_TOKEN))return json({error:'Não autorizado'},401,env,req);
+        if(path==='/api/admin/verificar-envio' && env.INTAKE_ENABLED==='false'){
+          const sample=await createAnonymousSubmission(env,
+            '[TESTE TEMPORÁRIO] Verificação da implantação',
+            'Registro fictício para verificar a criação e a consulta de protocolos.',
+            'Outro assunto coletivo');
+          return json(sample,201,env,req);
+        }
         if(path==='/api/admin/listar'){
           const offset=Number(b.offset ?? 0);
           if(!Number.isSafeInteger(offset)||offset<0||offset>100000)return json({error:'Página inválida'},400,env,req);

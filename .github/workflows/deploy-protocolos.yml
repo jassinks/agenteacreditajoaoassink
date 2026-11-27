@@ -264,3 +264,39 @@ jobs:
             console.log(path + ': HTTP ' + expected);
           }
           NODE
+      - name: Testar protocolo fictício no banco de produção
+        env:
+          PROTOCOL_ADMIN_TOKEN: ${{ secrets.PROTOCOL_ADMIN_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const api = 'https://joao-assink-protocolos.fresuni-social.workers.dev';
+          async function post(path, data, expected, admin = false) {
+            const headers = { 'Content-Type': 'application/json', Origin: 'https://jassinks.github.io' };
+            if (admin) headers.Authorization = 'Bearer ' + process.env.PROTOCOL_ADMIN_TOKEN.trim();
+            const res = await fetch(api + path, { method: 'POST', body: JSON.stringify(data), headers, signal: AbortSignal.timeout(15000) });
+            assert.equal(res.status, expected, path);
+            return res.json();
+          }
+          await post('/api/admin/verificar-envio', {}, 401);
+          const sample = await post('/api/admin/verificar-envio', {}, 201, true);
+          assert.match(sample.protocol, /^JA-/);
+          const lookup = { protocol: sample.protocol, access_key: sample.access_key };
+          try {
+            assert.match(sample.access_key, /^[A-Za-z0-9_-]{43}$/);
+            const created = await post('/api/consultar', lookup, 200);
+            assert.equal(created.status, 'Recebida');
+            assert.ok(Date.parse(created.expires_at) > Date.now() + 364 * 86400000);
+            await post('/api/consultar', { ...lookup, access_key: 'incorreta' }, 401);
+            await post('/api/admin/atualizar', {
+              protocol: sample.protocol, status: 'Concluída', public_note: 'Teste concluído.', next_step: 'Encerrado.'
+            }, 200, true);
+            const resolved = await post('/api/consultar', lookup, 200);
+            assert.equal(resolved.status, 'Concluída');
+            assert.ok(Math.abs(Date.parse(resolved.expires_at) - Date.now() - 180 * 86400000) < 60000);
+          } finally {
+            await post('/api/admin/excluir', { protocol: sample.protocol, confirm: 'EXCLUIR' }, 200, true);
+          }
+          await post('/api/consultar', lookup, 401);
+          console.log('Criação, chave, consulta, resolução, prazo e exclusão confirmados.');
+          NODE
