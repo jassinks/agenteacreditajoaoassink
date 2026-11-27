@@ -193,8 +193,12 @@ export default {
       if(path.startsWith('/api/admin/')){
         if(!authorized(req,env.ADMIN_TOKEN))return json({error:'Não autorizado'},401,env,req);
         if(path==='/api/admin/listar'){
-          const list=await env.DB.prepare('SELECT protocol,title,category,status,created_at,updated_at FROM submissions ORDER BY id DESC LIMIT 150').all();
-          return json({items:list.results||[]},200,env,req);
+          const offset=Number(b.offset ?? 0);
+          if(!Number.isSafeInteger(offset)||offset<0||offset>100000)return json({error:'Página inválida'},400,env,req);
+          const pageSize=50;
+          const list=await env.DB.prepare('SELECT protocol,title,category,status,created_at,updated_at FROM submissions ORDER BY id DESC LIMIT ? OFFSET ?').bind(pageSize,offset).all();
+          const items=list.results||[];
+          return json({items,next_offset:items.length===pageSize?offset+pageSize:null},200,env,req);
         }
         if(path==='/api/admin/ler'){
           const row=await submission(env,clean(b.protocol,80).toUpperCase());
