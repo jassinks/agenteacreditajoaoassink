@@ -1,18 +1,19 @@
 # Integração de protocolos — João Assink
 
-Última revisão: novembro de 2026.
+Última revisão: 27 de novembro de 2026.
 
 ## Situação atual (não confundir código pronto com serviço já ativo)
 
 O site público no GitHub Pages já possui:
-- consulta /protocolo/ (com exemplos fictícios para testes);
+- consulta /protocolo/ (sem protocolos fictícios; comunica o estado real da API);
 - formulário sem identificação em /protocolo/enviar/;
 - painel de gestão da equipe em /protocolo/admin/;
 - link para o Google Forms fornecido pelo responsável;
 - configuração pública em /protocolo/config.js (contendo URLs e uma sitekey pública, sem secrets).
 - Worker privado, esquema D1 e Apps Script preparados neste diretório.
 
-**Não há conexão de produção enquanto as configurações e credenciais da conta Cloudflare e do Google Forms não forem ativadas pelo titular.** Com apiBase e turnstileSiteKey vazios, o envio real fica intencionalmente desabilitado. Não inserir dados reais ou denúncias no protótipo.
+**O serviço ainda NÃO está ativo.** A configuração pública mantém apiBase e turnstileSiteKey vazios e os sinalizadores de privacidade e recebimento desligados. As páginas não devem aceitar registros reais até que os passos de ativação abaixo sejam concluídos e testados. O GitHub Pages sozinho não armazena solicitações, nem executa o Worker.
+A página /protocolo/privacidade/ está publicada como **aviso preliminar**: antes da abertura, precisam ser definidos um canal de contato de privacidade, a base legal, o prazo de guarda e o processo operacional de resposta, revisão e exclusão.
 
 ## Os dois caminhos de participação
 
@@ -37,13 +38,17 @@ NÃO prometemos anonimato absoluto: metadados de conexão são processados pelos
 2. Vincular o banco D1 ao Worker com binding chamado DB.
 3. Executar o conteúdo do schema.sql dentro do D1 (SQL console ou Wrangler execute). O esquema pressupõe banco novo. Para um banco já existente deve-se fazer migração por ALTER TABLE: email removendo restrição NOT NULL via rebuild da tabela e updates adicionando notified_at (não tentar reutilizar esquema antigo sem migração).
 4. Implantar o arquivo worker.js no Cloudflare (ou usar Wrangler com configuração de banco adequada).
-5. Definir SITE_ORIGIN como exatamente https://jassinks.github.io (não incluir caminho /agenteacreditajoaoassink).
+5. Definir SITE_ORIGIN como exatamente https://jassinks.github.io (não incluir caminho /agenteacreditajoaoassink). Defina também INTAKE_ENABLED="false" e PRIVACY_READY="false". Estes dois controles são independentes e só deverão ser trocados para "true" após as verificações descritas abaixo.
 6. Em Worker → Settings → Variables/Secrets, guardar **INGEST_TOKEN**, **ADMIN_TOKEN**, **ACCESS_PEPPER** como secretos diferentes, aleatórios e longos; não colocar os valores no repositório nem no ChatGPT.
 7. Criar site Turnstile para o hostname jassinks.github.io, registrar a **sitekey pública** e a **secret key** separadamente. Adicionar TURNSTILE_SECRET como secret do Worker. É obrigatório validar Siteverify; o Worker já inclui essa verificação.
-8. Implantar Worker e conferir GET /api/health: ready=true informa que a configuração base está completa (não substitui testes).
-9. Preencher apiBase em /protocolo/config.js com o URL HTTPS público do Worker, sem barra final, e turnstileSiteKey com a chave pública de Turnstile. **Nunca** preencher secrets nesse arquivo.
+8. Implantar Worker e conferir GET /api/health. Enquanto as flags estiverem desligadas, a resposta correta é ready=true, accepting_submissions=false. O valor ready=true demonstra apenas a infraestrutura básica; não prova proteção de dados nem autoriza a abertura ao público.
+9. Preencher apiBase em /protocolo/config.js com o URL HTTPS público do Worker, sem barra final, e turnstileSiteKey com a chave pública de Turnstile. No primeiro momento, mantenha privacyReady:false e emailIntakeEnabled:false. **Nunca** preencher secrets nesse arquivo.
 10. Configurar regras de mitigação de abuso/rate limiting dos endpoints públicos e de administrador no dashboard da Cloudflare, e controlar permissões de acesso da equipe. Para produção com dados reais, usar autenticação individual com MFA (por exemplo, Cloudflare Access), audit log, política de retenção e tratamento de incidentes. A credencial administrativa única fornecida no exemplo deve ser substituída por controle de identidade individual na operação em produção.
-11. Fazer testes de envio e consulta com exemplos fictícios; depois revisar política de privacidade e capacidade de atendimento antes de liberar ao público.
+11. Finalizar a página /protocolo/privacidade/: responsável, finalidade, contato para exercer direitos, base legal, prazo de retenção, responsáveis pelo acesso e plano de exclusão/backup. Definir quem receberá as mensagens, em qual prazo pretende analisá-las e como lidar com conteúdos indevidos.
+12. Testar em ambiente controlado com sugestões totalmente fictícias: um envio direto, emissão de chave única, consulta correta, recusa de chave errada, atualização administrativa e nova consulta, teste de e-mail, fluxo de exclusão e recuperação de falhas.
+13. Somente após revisar os testes e a privacidade, alterar no Cloudflare as duas variáveis para INTAKE_ENABLED="true" e PRIVACY_READY="true"; publicar no GitHub config.js com privacyReady:true. Verificar GET /api/health: ready=true, accepting_submissions=true. Se algo falhar, desative INTAKE_ENABLED imediatamente.
+14. Somente depois da integração real do Google Forms/Apps Script e dos testes de envio dos códigos, ajustar emailIntakeEnabled:true em config.js. Até esse momento mantenha o link de envio por e-mail indisponível.
+15. Monitorar gastos/limites do plano escolhido, falhas do Worker, uso do D1, quotas de e-mail, abusos e tempo de resposta.
 
 ## Instalação do Google Apps Script (somente pelo proprietário/editor do formulário)
 
@@ -76,3 +81,26 @@ Observação: não recebemos autorização/acesso autenticado ao editor do Googl
 - https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
 - https://developers.cloudflare.com/d1/
 - https://www.gov.br/anpd/pt-br
+
+## Critérios obrigatórios antes de receber solicitações reais
+
+- [ ] Cloudflare Worker público (API), com URL HTTPS válida, é independente de outros projetos.
+- [ ] Banco D1 separado e com schema.sql executado.
+- [ ] SITE_ORIGIN é exatamente https://jassinks.github.io.
+- [ ] Os quatro segredos estão configurados somente no Cloudflare, não no GitHub.
+- [ ] Turnstile exige validação no servidor, incluindo hostname e action.
+- [ ] Rotas /api/admin/* exigem credencial administrativa longa, controles de acesso adicionais e MFA para a equipe sempre que possível.
+- [ ] Medidas de contenção de abuso e limites de requisições estão ativas.
+- [ ] Aviso de privacidade foi finalizado com contato para direitos, prazo de retenção, base legal e procedimentos reais de exclusão.
+- [ ] Processo de triagem, acompanhamento e devolutiva tem responsável e capacidade humana definidos.
+- [ ] Nenhum dado recebido será reutilizado automaticamente para propaganda eleitoral ou pelo Poder Legislativo municipal.
+- [ ] Testes com dados fictícios concluídos: envio, chave incorreta, consulta, atualização, encerramento, e-mail e revisão de acesso.
+- [ ] Flags de ativação liberadas SOMENTE após todos os itens anteriores.
+
+## Importante: Google Forms e atendimento sem identificação
+
+A coleta de e-mail só terá integração verdadeira quando o Google Apps Script estiver autorizado e os gatilhos de envio forem instalados. O sistema sem identificação é independente do Forms e não oferece recuperação da chave nem notificações. A equipe não deve solicitar dados sensíveis ou incluir informações de terceiros em suas devolutivas.
+
+## O que não é possível concluir somente pelo código
+
+Guardar Worker, SQL e Apps Script no GitHub não significa que foram publicados no Cloudflare ou instalados no Google. Para finalizar a ativação são necessários acesso e configuração em uma conta Cloudflare, conta do formulário Google, testes autenticados e a aprovação das informações de privacidade. GitHub Pages não hospeda um banco de dados de protocolos.
