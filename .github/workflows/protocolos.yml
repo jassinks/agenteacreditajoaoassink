@@ -25,3 +25,12 @@ jobs:
         run: node --check protocolo/implementacao/worker.js
       - name: Testar API sem dados reais
         run: node --test protocolo/implementacao/tests/worker.test.mjs
+      - name: Instalar Wrangler para validar o banco local
+        run: npm install --no-audit --no-fund
+        working-directory: protocolo/implementacao
+      - name: Aplicar migração SQL no D1 local
+        run: npx wrangler d1 migrations apply DB --local
+        working-directory: protocolo/implementacao
+      - name: Consultar as tabelas criadas
+        run: npx wrangler d1 execute DB --local --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('submissions','updates')"
+        working-directory: protocolo/implementacao
