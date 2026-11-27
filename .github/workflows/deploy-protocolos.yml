@@ -166,3 +166,55 @@ jobs:
             }
             console.log("API publicada. Recebimento fechado. Infraestrutura pronta: " + (health.ready === true));
           '
+      - name: Verificar acesso administrativo e bloqueio de recebimento
+        env:
+          PROTOCOL_ADMIN_TOKEN: ${{ secrets.PROTOCOL_ADMIN_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const api = 'https://joao-assink-protocolos.fresuni-social.workers.dev';
+          const origin = 'https://jassinks.github.io';
+          const credential = process.env.PROTOCOL_ADMIN_TOKEN?.trim();
+
+          async function post(path, token, requestOrigin = origin) {
+            const headers = { 'Content-Type': 'application/json', Origin: requestOrigin };
+            if (token) headers.Authorization = 'Bearer ' + token;
+            return fetch(api + path, {
+              method: 'POST',
+              headers,
+              body: '{}',
+              signal: AbortSignal.timeout(15000)
+            });
+          }
+
+          const health = await fetch(api + '/api/health', { signal: AbortSignal.timeout(15000) });
+          const state = await health.json();
+          if (!health.ok || state.accepting_submissions !== false) {
+            throw new Error('Recebimento público não confirmado como fechado.');
+          }
+          if (!credential) {
+            console.log('Credencial administrativa indisponível para o teste.');
+            process.exit(0);
+          }
+          if (!state.ready) throw new Error('A API ainda não está pronta.');
+          const checks = [
+            ['/api/admin/listar', undefined, origin, 401],
+            ['/api/admin/listar', 'credencial-invalida', origin, 401],
+            ['/api/admin/listar', credential, 'https://example.invalid', 403],
+            ['/api/admin/listar', credential, origin, 200],
+            ['/api/public/create', undefined, origin, 503],
+          ];
+          for (const [path, token, host, expected] of checks) {
+            const response = await post(path, token, host);
+            if (response.status !== expected) {
+              throw new Error(path + ' retornou HTTP ' + response.status + ', esperado ' + expected);
+            }
+            if (expected === 200) {
+              const data = await response.json();
+              if (!Array.isArray(data.items) || response.headers.get('Access-Control-Allow-Origin') !== origin ||
+                  !response.headers.get('Cache-Control')?.includes('no-store')) {
+                throw new Error('A resposta administrativa não confirmou o formato e os cabeçalhos esperados.');
+              }
+            }
+            console.log(path + ': HTTP ' + expected);
+          }
+          NODE
