@@ -38,6 +38,7 @@ header{background:white;border-bottom:1px solid var(--border)}.top{max-width:110
 <section class="panel" id="result-panel" hidden aria-labelledby="result-title"><h2 id="result-title">Sua sugestão foi registrada</h2><p id="success-text">Guarde as duas informações abaixo antes de fechar esta página.</p>
 <div class="secret"><strong>Seu número de protocolo</strong><code id="protocol"></code></div>
 <div class="secret"><strong>Sua chave individual de acesso (não compartilhar)</strong><code id="access-key"></code></div>
+<p id="access-expiry"></p>
 <div class="actions"><button class="secondary" type="button" id="copy-both">Copiar protocolo e chave</button><button class="secondary" type="button" id="print">Imprimir ou salvar como PDF</button><a class="primary" id="go-query" href="../" style="display:inline-flex;align-items:center;text-decoration:none">Acompanhar minha sugestão</a></div>
 <p class="done">Registro criado. Só quem tiver ambos os códigos poderá consultar o andamento.</p><p class="muted">O formulário não pede seu nome ou e-mail. O serviço de hospedagem e segurança pode processar dados técnicos da conexão. Isso não garante anonimato absoluto se sua descrição revelar sua identidade.</p>
 </section>
@@ -86,6 +87,7 @@ form.addEventListener('submit',async ev=>{
   const data=await response.json();
   if(!response.ok||!data.protocol||!data.access_key)throw Error(data.error||'Não foi possível registrar.');
   get('protocol').textContent=data.protocol;get('access-key').textContent=data.access_key;
+  get('access-expiry').textContent=data.expires_at ? 'Prazo inicial de consulta: '+new Date(data.expires_at).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}) : '';
   get('create-panel').hidden=true;get('result-panel').hidden=false;get('result-title').focus?.();get('result-panel').scrollIntoView({block:'start'});
  }catch(err){
   get('feedback').textContent=err.message||'Falha de comunicação. Tente novamente.';
