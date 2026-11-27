@@ -7,6 +7,9 @@ workers_dev = true
 
 [vars]
 SITE_ORIGIN = "https://jassinks.github.io"
+# MANTENHA DESLIGADO até testar e revisar privacidade:
+INTAKE_ENABLED = "false"
+PRIVACY_READY = "false"
 
 [[d1_databases]]
 binding = "DB"
