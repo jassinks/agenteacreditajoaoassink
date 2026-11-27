@@ -1,5 +1,12 @@
 # Integração de protocolos — João Assink
 
+## Preparação para implantação na sua Cloudflare
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fjassinks%2Fagenteacreditajoaoassink%2Ftree%2Fmain%2Fprotocolo%2Fimplementacao)
+
+Este botão usa o recurso oficial de implantação da Cloudflare para aplicações públicas do GitHub. Na implantação automática, o banco D1 e as tabelas podem ser criados por `wrangler.toml`, `migrations/0001_init.sql` e `package.json`. **A autenticação da conta e a criação das chaves secretas dependem do proprietário.** O recebimento fica fechado por padrão. Veja [COMECE-AQUI.md](COMECE-AQUI.md) para todos os requisitos.
+
+
 Última revisão: 27 de novembro de 2026.
 
 ## Situação atual (não confundir código pronto com serviço já ativo)
